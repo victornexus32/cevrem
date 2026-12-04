@@ -135,7 +135,10 @@ export default function BusinessPage({ id }) {
         {[
           ['Ara', 'phone', () => (b.phone ? (location.href = 'tel:' + b.phone.replace(/\s/g, '')) : say('Telefon eklenmemiş'))],
           ['Mesaj', 'chat', () => messageOwner(b, ctx)],
-          ['Yol tarifi', 'nav', () => window.open(`https://www.google.com/maps/dir/?api=1&destination=${pos.lat},${pos.lng}`, '_blank')],
+          ['Yol tarifi', 'nav', () => {
+            const u = `https://www.google.com/maps/dir/?api=1&destination=${pos.lat},${pos.lng}`;
+            if (window.Capacitor?.isNativePlatform?.()) location.href = u; else window.open(u, '_blank');
+          }],
           [following ? 'Takipte' : 'Takip et', following ? 'check' : 'plus', follow]
         ].map(([l, ic, f]) => (
           <button key={l} onClick={f} className="card col" style={{ height: 64, alignItems: 'center', justifyContent: 'center', gap: 4, fontSize: 12, fontWeight: 700 }}>

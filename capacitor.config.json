@@ -1,0 +1,7 @@
+{
+  "appId": "com.cevrem.app",
+  "appName": "Çevrem",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "android": { "adjustMarginsForEdgeToEdge": "force" }
+}
