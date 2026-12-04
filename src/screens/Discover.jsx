@@ -54,8 +54,8 @@ export default function Discover() {
   useEffect(() => {
     if (map.current || !mapEl.current) return;
     map.current = L.map(mapEl.current, { zoomControl: false, attributionControl: true }).setView([loc.lat, loc.lng], 13);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      maxZoom: 19, subdomains: 'abcd', attribution: '© OpenStreetMap © CARTO'
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19, attribution: '© OpenStreetMap'
     }).addTo(map.current);
     layer.current = L.layerGroup().addTo(map.current);
     setTimeout(() => map.current?.invalidateSize(), 300);
