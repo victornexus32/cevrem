@@ -45,7 +45,7 @@ export default function CheckIn({ bid }) {
         ) : (
           <div className="note err col" style={{ gap: 8 }}>
             <span>Check-in için <b>{b.name}</b> işletmesine en fazla 200 m yakın olmalısın. {loc.real ? `Şu an ${kmText(dist)} uzaktasın.` : 'Konum izni kapalı.'}</span>
-            {!loc.real && <button className="btn sm" onClick={askLocation}>Konumu aç</button>}
+            {!loc.real && <button className="btn sm" onClick={askLocation}>Konumumu doğrula</button>}
           </div>
         )}
         {b.checkin_reward && <div className="note warn"><b>Avantaj:</b> {b.checkin_reward}</div>}

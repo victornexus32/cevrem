@@ -3,5 +3,6 @@
   "appName": "Çevrem",
   "webDir": "dist",
   "server": { "androidScheme": "https" },
-  "android": { "adjustMarginsForEdgeToEdge": "force" }
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
 }

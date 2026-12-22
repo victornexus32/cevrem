@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { sb } from '../supabase.js';
 import { errText, timeAgo } from '../lib.js';
 import { Top, Avatar, Icon } from '../ui.jsx';
+import { MoreMenu } from '../components/Report.jsx';
 import PostCard, { POST_SELECT } from '../components/Post.jsx';
 import { useApp } from '../App.jsx';
 
@@ -37,11 +38,6 @@ export default function PostDetail({ id }) {
     if (error) { setErr(errText(error)); return; }
     setText(''); load();
   }
-  async function report(c) {
-    if (needLogin()) return;
-    const { error } = await sb.from('reports').insert({ reporter_id: user.id, target_type: 'comment', target_id: c.id, reason: 'uygunsuz' });
-    say(error ? errText(error) : 'Şikâyetin alındı, inceleyeceğiz.');
-  }
   async function del(c) {
     const { error } = await sb.from('comments').delete().eq('id', c.id);
     if (error) say(errText(error)); else load();
@@ -55,7 +51,7 @@ export default function PostDetail({ id }) {
     <div style={{ paddingBottom: 90 }}>
       <Top back title={post.kind === 'checkin' ? 'Check-in' : 'Gönderi'} />
       <div className="col pad" style={{ gap: 14 }}>
-        <PostCard post={post} />
+        <PostCard post={post} onChange={() => history.back()} />
         <b>Yorumlar</b>
         {comments.length === 0 && <p className="small muted" style={{ margin: 0 }}>{closed ? 'Bu gönderi yorumlara kapalı.' : 'İlk yorumu sen yaz.'}</p>}
         {comments.map((c) => {
@@ -67,16 +63,14 @@ export default function PostDetail({ id }) {
                 <b style={{ fontSize: 13 }}>{name}</b> <span className="small muted">· {timeAgo(c.created_at)}</span>
                 <div style={{ whiteSpace: 'pre-wrap' }}>{c.text}</div>
               </div>
-              {user && (c.author_id === user.id || post.author?.id === user.id)
-                ? <button className="icon-btn" style={{ width: 34, height: 34 }} aria-label="Yorumu sil" onClick={() => del(c)}><Icon n="close" size={15} /></button>
-                : <button className="icon-btn" style={{ width: 34, height: 34 }} aria-label="Yorumu şikâyet et" onClick={() => report(c)}><Icon n="shield" size={15} /></button>}
+              <MoreMenu label="Yorum seçenekleri" report={{ type: 'comment', id: c.id }} blockId={c.author_id} blockName={name} onBlocked={load} onDelete={user && (c.author_id === user.id || post.author?.id === user.id) ? () => del(c) : null} />
             </div>
           );
         })}
         <div className="note soft row small"><Icon n="shield" size={16} />Hakaret, tehdit, taciz ve telefon/adres isteyen yorumlar otomatik engellenir.</div>
       </div>
       {!closed && (
-        <form onSubmit={send} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 0, width: '100%', maxWidth: 480, background: 'var(--bg)', borderTop: '1px solid var(--line)', padding: '8px 12px calc(10px + env(safe-area-inset-bottom))' }}>
+        <form onSubmit={send} style={{ position: 'fixed', left: '50%', transform: 'translateX(-50%)', bottom: 0, width: '100%', maxWidth: 480, background: 'var(--bg)', borderTop: '1px solid var(--line)', padding: '8px 12px calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))' }}>
           {err && <div className="note err small" role="alert" style={{ marginBottom: 6 }}><b>Gönderilemedi.</b> {err}</div>}
           <div className="row">
             <label className="sr" htmlFor="yorum">Yorum yaz</label>

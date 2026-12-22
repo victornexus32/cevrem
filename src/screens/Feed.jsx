@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { sb } from '../supabase.js';
-import { errText, ini, uploadPhoto } from '../lib.js';
+import { errText, ini, uploadPhoto, removePhoto } from '../lib.js';
 import { Icon, Sheet } from '../ui.jsx';
 import PostCard, { Composer, PhotoField, POST_SELECT, sortFeed, isSpon } from '../components/Post.jsx';
+import { MoreMenu } from '../components/Report.jsx';
 import { useApp } from '../App.jsx';
 
 export default function Feed() {
@@ -58,7 +59,7 @@ export default function Feed() {
       <Sheet open={storyNew} onClose={() => setStoryNew(false)} label="Yeni hikâye">
         <StoryComposer business={isBiz ? myBiz : null} onDone={() => { setStoryNew(false); load(); }} />
       </Sheet>
-      {viewer !== null && stories[viewer] && <StoryViewer stories={stories} start={viewer} onClose={() => setViewer(null)} />}
+      {viewer !== null && stories[viewer] && <StoryViewer stories={stories} start={viewer} onClose={() => setViewer(null)} onChange={() => { setViewer(null); load(); }} />}
     </div>
   );
 }
@@ -97,12 +98,13 @@ export function StoryComposer({ business, onDone }) {
   );
 }
 
-export function StoryViewer({ stories, start, onClose }) {
+export function StoryViewer({ stories, start, onClose, onChange }) {
+  const { user, say } = useApp();
   const [i, setI] = useState(start);
   const [t, setT] = useState(0);
   useEffect(() => { setT(0); }, [i]);
   useEffect(() => {
-    const id = setInterval(() => setT((x) => x + 2), 100);
+    const id = setInterval(() => { if (!document.querySelector('.sheet-bg')) setT((x) => x + 2); }, 100);
     return () => clearInterval(id);
   }, []);
   useEffect(() => {
@@ -116,6 +118,8 @@ export function StoryViewer({ stories, start, onClose }) {
       <div className="row" style={{ padding: '0 12px 8px', color: '#fff' }}>
         <b className="grow">{name}</b>
         {s.business && <a href={'#/isletme/' + s.business.id} onClick={onClose} className="btn sm" style={{ background: '#fff', color: '#141414' }}>Vitrine git</a>}
+        <MoreMenu label="Hikâye seçenekleri" color="#fff" report={{ type: 'story', id: s.id }} blockId={s.author?.id} blockName={name} onBlocked={onChange}
+          onDelete={user && s.author?.id === user.id ? async () => { const { error } = await sb.from('stories').delete().eq('id', s.id); if (error) say(errText(error)); else { removePhoto(s.image_url); onChange(); } } : null} />
         <button className="icon-btn" aria-label="Kapat" onClick={onClose}><Icon n="close" color="#fff" /></button>
       </div>
       <div className="body" style={{ background: s.image_url ? `center/cover url(${s.image_url})` : s.color || '#C2410C' }}

@@ -3,6 +3,8 @@ import { sb } from '../supabase.js';
 import { money, kmText, kmBetween, bizPos, ini, errText, timeAgo } from '../lib.js';
 import { Icon, Star } from '../ui.jsx';
 import { isSpon } from '../components/Post.jsx';
+import { MoreMenu } from '../components/Report.jsx';
+import { SellerInfo, useSeller } from '../components/Seller.jsx';
 import { go, useApp } from '../App.jsx';
 
 export const hasVitrin = (b) => b && (b.is_demo || b.plan === 'vitrin' || b.plan === 'pro' || (b.plan === 'trial' && new Date(b.trial_ends_at) > new Date()));
@@ -17,7 +19,8 @@ export async function messageOwner(b, ctx) {
 
 export default function BusinessPage({ id }) {
   const ctx = useApp();
-  const { loc, cart, setCart, user, needLogin, say } = ctx;
+  const { loc, cart, setCart, user, needLogin, say, canTrade } = ctx;
+  const seller = useSeller(id);
   const [b, setB] = useState(null);
   const [products, setProducts] = useState([]);
   const [posts, setPosts] = useState([]);
@@ -60,8 +63,9 @@ export default function BusinessPage({ id }) {
   const pos = bizPos(b, loc);
   const dist = kmBetween(loc, pos);
   const vitrin = hasVitrin(b);
-  const mine = user && b.owner_id === user.id;
-  const canOrder = vitrin && !b.showcase_only && (b.delivers || b.pickup);
+  const mine = !!user && b.owner_id === user.id;
+  const takesOrders = vitrin && !b.showcase_only && (b.delivers || b.pickup) && b.category !== 'Eczane';
+  const canOrder = takesOrders && !b.is_demo && !mine && (!user || canTrade);
   const myCart = cart[b.id] || {};
   const count = Object.values(myCart).reduce((n, x) => n + x.qty, 0);
   const total = Object.values(myCart).reduce((n, x) => n + x.qty * x.price, 0);
@@ -106,7 +110,8 @@ export default function BusinessPage({ id }) {
           ))}
         </div>
         {banners.length > 1 && <div className="dots">{banners.map((_, i) => <i key={i} className={i === slide ? 'on' : ''} />)}</div>}
-        <button className="icon-btn" aria-label="Geri" onClick={() => (history.length > 1 ? history.back() : go('kesfet'))} style={{ position: 'absolute', left: 12, top: 'calc(12px + env(safe-area-inset-top))', background: '#fff', color: '#141414', borderRadius: 99, zIndex: 3 }}><Icon n="back" /></button>
+        <button className="icon-btn" aria-label="Geri" onClick={() => (history.length > 1 ? history.back() : go('kesfet'))} style={{ position: 'absolute', left: 12, top: 'calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))', background: '#fff', color: '#141414', borderRadius: 99, zIndex: 3 }}><Icon n="back" /></button>
+        {!mine && !b.is_demo && <span style={{ position: 'absolute', right: 12, top: 'calc(12px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px)))', background: '#fff', color: '#141414', borderRadius: 99, zIndex: 3 }}><MoreMenu label="İşletme seçenekleri" report={{ type: 'business', id: b.id }} blockId={b.owner_id} blockName={b.name} onBlocked={() => go('kesfet')} /></span>}
       </div>
 
       <div className="row" style={{ padding: '0 16px', marginTop: -38, position: 'relative', zIndex: 3, justifyContent: 'space-between', alignItems: 'flex-end' }}>
@@ -137,7 +142,7 @@ export default function BusinessPage({ id }) {
           ['Mesaj', 'chat', () => messageOwner(b, ctx)],
           ['Yol tarifi', 'nav', () => {
             const u = `https://www.google.com/maps/dir/?api=1&destination=${pos.lat},${pos.lng}`;
-            if (window.Capacitor?.isNativePlatform?.()) location.href = u; else window.open(u, '_blank');
+            window.open(u, '_blank');
           }],
           [following ? 'Takipte' : 'Takip et', following ? 'check' : 'plus', follow]
         ].map(([l, ic, f]) => (
@@ -150,9 +155,13 @@ export default function BusinessPage({ id }) {
 
       <a href={'#/checkin/' + b.id} className="row" style={{ margin: '14px 16px 0', padding: '12px 14px', borderRadius: 14, background: accent, color: '#141414', gap: 12 }}>
         <Icon n="pinok" />
-        <span className="col grow" style={{ gap: 0 }}><b>Buradasın! Check-in yap</b><span className="small">{b.checkin_reward || 'Paylaş, arkadaşlarına sor'}</span></span>
+        <span className="col grow" style={{ gap: 0 }}><b>Dükkânda mısın? Check-in yap</b><span className="small">{b.checkin_reward || 'Paylaş, arkadaşlarına sor'}</span></span>
         <Icon n="chevron" />
       </a>
+
+      {b.is_demo && <div className="note soft" style={{ margin: '12px 16px 0' }}>Bu bir örnek işletmedir; gerçek değildir ve sipariş verilemez.</div>}
+      {mine && b.status !== 'onayli' && <div className="note warn" style={{ margin: '12px 16px 0' }}>Vitrinini şu an yalnızca sen görüyorsun. Onaylanınca haritada yayınlanır.</div>}
+      {takesOrders && !b.is_demo && !mine && user && !canTrade && <div className="note soft" style={{ margin: '12px 16px 0' }}>Online sipariş yakında açılacak.</div>}
 
       {b.campaign && (
         <div className="note warn" style={{ margin: '12px 16px 0' }}><b>Kampanya:</b> {b.campaign}</div>
@@ -162,7 +171,7 @@ export default function BusinessPage({ id }) {
 
       {vitrin && products.length > 0 && (
         <>
-          <h2 className="serif" style={{ fontSize: 20, margin: '22px 16px 10px' }}>{b.showcase_only ? 'Öne çıkanlar' : 'Çok satanlar'}</h2>
+          <h2 className="serif" style={{ fontSize: 20, margin: '22px 16px 10px' }}>Öne çıkanlar</h2>
           <div className="hscroll" style={{ padding: '0 16px' }}>
             {products.slice(0, 4).map((p) => (
               <div key={p.id} className="card" style={{ flex: '0 0 152px', overflow: 'hidden' }}>
@@ -191,7 +200,7 @@ export default function BusinessPage({ id }) {
                         {p.description && <span className="small muted">{p.description}</span>}
                         <b style={{ marginTop: 2 }}>{money(p.price)}</b>
                       </span>
-                      <Qty p={p} />
+                      <Qty p={p} />{user && !mine && !b.is_demo && <MoreMenu label={p.name + ' seçenekleri'} report={{ type: 'product', id: p.id }} color="var(--muted)" />}
                     </div>
                   ))}
                 </div>
@@ -250,12 +259,18 @@ export default function BusinessPage({ id }) {
           </div>
         </>
       )}
+      {seller && (
+        <>
+          <h2 className="serif" style={{ fontSize: 20, margin: '24px 16px 10px' }}>Satıcı bilgileri</h2>
+          <div className="card" style={{ margin: '0 16px', padding: 14 }}><SellerInfo s={seller} /><p className="small muted" style={{ margin: '8px 0 0' }}>Satıcı bu işletmedir; Çevrem aracı hizmet sağlayıcıdır. <a className="link" href="#/yasal/rehber">İşlem rehberi</a></p></div>
+        </>
+      )}
       <p className="small muted" style={{ textAlign: 'center', margin: '24px 16px 0' }}>Çevrem · Sanal Vitrin</p>
 
       {count > 0 && (
         <div className="cartbar">
           <span className="col" style={{ gap: 0 }}><span className="small" style={{ color: '#CFCAC0' }}>Sepet · {count} ürün</span><b style={{ fontSize: 16 }}>{money(total)}</b></span>
-          <a className="btn" href={'#/sepet/' + b.id} style={{ background: accent, color: '#141414' }}>Siparişi ver</a>
+          <a className="btn" href={'#/sepet/' + b.id} style={{ background: accent, color: '#141414' }}>Sepete git</a>
         </div>
       )}
     </div>

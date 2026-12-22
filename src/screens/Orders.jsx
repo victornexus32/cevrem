@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { sb } from '../supabase.js';
-import { money, timeAgo } from '../lib.js';
-import { Top } from '../ui.jsx';
+import { money, timeAgo, errText } from '../lib.js';
+import { Top, Sheet, Seg } from '../ui.jsx';
+import { salesDoc } from '../legal.js';
+import { DocBody } from './Legal.jsx';
 import { useApp } from '../App.jsx';
 import { messageOwner } from './BusinessPage.jsx';
 
 export const STATUS = { yeni: 'Sipariş alındı', hazir: 'Hazırlanıyor', yolda: 'Yolda', tamam: 'Teslim edildi', iptal: 'İptal edildi' };
-export const PAYTXT = { nakit: 'Kapıda nakit', kapikart: 'Kapıda kart', kart: 'Kartla ödendi (test)' };
+export const PAYTXT = { nakit: 'Kapıda nakit', kapikart: 'Kapıda kart', kart: 'Kartla' };
 
 export function MyOrders() {
   const { user, needLogin } = useApp();
@@ -27,7 +29,7 @@ export function MyOrders() {
         {list?.map((o) => (
           <a key={o.id} href={'#/siparis/' + o.id} className="card row" style={{ padding: 12 }}>
             <span className="col grow" style={{ gap: 2 }}>
-              <b>{o.business?.name}</b>
+              <b>{o.business?.name || o.seller?.name}</b>
               <span className="small muted">#{o.order_no} · {timeAgo(o.created_at)} · {money(o.total)}</span>
             </span>
             <span className={'badge ' + (o.status === 'tamam' ? 'b-ok' : o.status === 'iptal' ? 'b-user' : 'b-spon')}>{STATUS[o.status]}</span>
@@ -40,6 +42,8 @@ export function MyOrders() {
 
 export function OrderTrack({ id }) {
   const ctx = useApp();
+  const [doc, setDoc] = useState(false);
+  const [cancel, setCancel] = useState(false);
   const [o, setO] = useState(null);
   useEffect(() => {
     let ch;
@@ -54,15 +58,14 @@ export function OrderTrack({ id }) {
   const steps = ['yeni', 'hazir', 'yolda', 'tamam'];
   const labels = ['Sipariş alındı', 'Hazırlanıyor', pickup ? 'Hazır, seni bekliyor' : 'Kurye yolda', 'Teslim edildi'];
   const at = o.status === 'iptal' ? -1 : steps.indexOf(o.status);
-  const payLine = o.pay === 'kart'
-    ? o.payment_status === 'aktarildi' ? 'İşletme teslimi onayladı. Ödeme işletmeye aktarıldı.' : o.payment_status === 'iade' ? 'Sipariş iptal edildi, ödeme iade edilecek.' : 'Ödemen güvende bekliyor. İşletme teslimi onaylayınca aktarılacak.'
-    : o.status === 'tamam' ? 'Ödeme teslimatta yapıldı.' : `Ödemeyi teslimatta yapacaksın: ${money(o.total)} (${PAYTXT[o.pay]})`;
+  const mine = ctx.user?.id === o.customer_id;
+  const payLine = o.status === 'iptal' ? 'Sipariş iptal edildi, ödeme alınmadı.' : o.status === 'tamam' ? 'Ödeme teslimatta yapıldı.' : `Ödemeyi teslimatta yapacaksın: ${money(o.total)} (${PAYTXT[o.pay]})`;
   return (
     <div>
       <Top back title="Sipariş takibi" />
       <div className="col pad" style={{ gap: 14 }}>
         <div className="card col" style={{ padding: 16, gap: 4 }}>
-          <span className="small muted">{o.business?.name} · Sipariş #{o.order_no}</span>
+          <span className="small muted">{o.business?.name || o.seller?.name} · Sipariş #{o.order_no}</span>
           <b style={{ fontSize: 22 }}>{o.status === 'iptal' ? 'İptal edildi' : labels[at]}</b>
           <span className="small muted">Bu sayfa canlı güncellenir.</span>
         </div>
@@ -77,15 +80,55 @@ export function OrderTrack({ id }) {
             </li>
           ))}
         </ol>
-        {o.business?.is_demo && <div className="note soft">Bu bir örnek işletme, kimse siparişi onaylamayacak. Tam akışı denemek için ikinci bir hesapla işletme kaydı aç ve o işletmeden sipariş ver.</div>}
         <div className={'note ' + (o.payment_status === 'aktarildi' || o.status === 'tamam' ? 'ok' : 'warn')}>{payLine}</div>
         <div className="card col" style={{ padding: 14, gap: 6 }}>
           {o.items.map((x, i) => <div key={i} className="row" style={{ justifyContent: 'space-between' }}><span>{x.qty} × {x.name}</span><span>{money(x.qty * x.price)}</span></div>)}
           {o.delivery_fee > 0 && <div className="row muted" style={{ justifyContent: 'space-between' }}><span>Teslimat</span><span>{money(o.delivery_fee)}</span></div>}
           <div className="row" style={{ justifyContent: 'space-between' }}><b>Toplam</b><b>{money(o.total)}</b></div>
         </div>
-        <button className="btn dark block" onClick={() => messageOwner({ owner_id: o.business?.owner_id }, ctx)}>İşletmeye mesaj at</button>
+        {o.business?.owner_id && mine && <button className="btn dark block" onClick={() => messageOwner({ owner_id: o.business.owner_id }, ctx)}>İşletmeye mesaj at</button>}
+        <button className="btn ghost block" onClick={() => setDoc(true)}>Sözleşmeyi gör</button>
+        {mine && o.status === 'yeni' && (cancel
+          ? <button className="btn block danger" onClick={async () => { const { error } = await sb.rpc('cancel_order', { p_id: o.id }); setCancel(false); if (error) ctx.say(errText(error)); else setO({ ...o, status: 'iptal' }); }}>Evet, siparişi iptal et</button>
+          : <button className="btn ghost block" onClick={() => setCancel(true)}>Siparişi iptal et</button>)}
+        {mine && <OrderRequests order={o} />}
       </div>
+      <Sheet open={doc} onClose={() => setDoc(false)} label="Sözleşme">
+        <h1 style={{ fontSize: 20 }}>Mesafeli satış sözleşmesi</h1>
+        <DocBody blocks={salesDoc({ seller: o.seller, items: o.items, fee: Number(o.delivery_fee), total: Number(o.total), mode: o.mode, pay: o.pay, address: o.address, buyer: mine ? ctx.profile?.full_name : '', phone: o.contact_phone, date: o.contract_at || o.created_at })} />
+        <button className="btn block" onClick={() => setDoc(false)}>Kapat</button>
+      </Sheet>
     </div>
+  );
+}
+
+export const REQ = { cayma: 'Cayma bildirimi', iade: 'İade talebi', sikayet: 'Şikâyet' };
+function OrderRequests({ order }) {
+  const { say } = useApp();
+  const [list, setList] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState('cayma');
+  const [text, setText] = useState('');
+  const load = () => sb.from('order_requests').select('*').eq('order_id', order.id).order('created_at').then(({ data }) => setList(data || []));
+  useEffect(() => { load(); }, [order.id]); // eslint-disable-line
+  async function send() {
+    const { error } = await sb.from('order_requests').insert({ order_id: order.id, kind, text: text.trim() });
+    if (error) say(errText(error)); else { say('Talebin işletmeye iletildi'); setOpen(false); setText(''); load(); }
+  }
+  return (
+    <>
+      {list.map((r) => <div key={r.id} className="card col" style={{ padding: 12, gap: 4 }}><b>{REQ[r.kind]}</b><span className="small muted">{timeAgo(r.created_at)} iletildi</span>{r.text && <span>{r.text}</span>}{r.reply ? <div className="note soft"><b>İşletme:</b> {r.reply}</div> : <span className="small muted">İşletmenin yanıtı bekleniyor.</span>}</div>)}
+      <button className="btn ghost block" onClick={() => setOpen(true)}>Cayma, iade veya şikâyet</button>
+      <Sheet open={open} onClose={() => setOpen(false)} label="Talep oluştur">
+        <div className="col" style={{ gap: 12 }}>
+          <h2 style={{ fontSize: 19 }}>Talebin nedir?</h2>
+          <Seg value={kind} onChange={setKind} options={[{ v: 'cayma', l: 'Cayma' }, { v: 'iade', l: 'İade' }, { v: 'sikayet', l: 'Şikâyet' }]} />
+          {kind === 'cayma' && <p className="small muted" style={{ margin: 0 }}>Teslimden itibaren 14 gün içinde gerekçe göstermeden cayabilirsin. Hazır yemek ve çabuk bozulan ürünlerde cayma hakkı yoktur.</p>}
+          <textarea value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder={kind === 'cayma' ? 'Açıklama (isteğe bağlı)' : 'Ne oldu?'} aria-label="Açıklama" />
+          <button className="btn block" onClick={send}>Gönder</button>
+          <a className="link small" href="#/iletisim">Çözülmezse Çevrem'e yaz</a>
+        </div>
+      </Sheet>
+    </>
   );
 }

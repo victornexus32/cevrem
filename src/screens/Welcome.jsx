@@ -5,7 +5,7 @@ const seen = () => { try { localStorage.setItem('cevrem-seen', '1'); } catch {} 
 
 export default function Welcome() {
   return (
-    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', padding: 'calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))' }}>
+    <div style={{ minHeight: '100dvh', display: 'flex', flexDirection: 'column', padding: 'calc(24px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 20px calc(24px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))' }}>
       <div className="col" style={{ flex: 1, justifyContent: 'center', alignItems: 'center', textAlign: 'center', gap: 14 }}>
         <div style={{ width: 88, height: 88, borderRadius: 26, background: '#C2410C', display: 'grid', placeItems: 'center' }}>
           <svg width="50" height="50" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -33,7 +33,7 @@ export default function Welcome() {
           <span className="col grow" style={{ gap: 2 }}>
             <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '.14em', color: '#F5B83D' }}>SANAL VİTRİN</span>
             <b style={{ fontSize: 16 }}>İşletme olarak katıl</b>
-            <span style={{ fontSize: 12.5, color: '#D6D1C7' }}>Dükkân kirası değil, aylık sabit vitrin · İlk 3 ay ücretsiz</span>
+            <span style={{ fontSize: 12.5, color: '#D6D1C7' }}>Dükkânını telefona taşı · İlk 3 ay ücretsiz</span>
           </span>
           <Icon n="chevron" color="#fff" />
           <span className="badge" style={{ position: 'absolute', right: 14, top: -10, background: '#FEF08A', color: '#713F12', borderRadius: 999, padding: '3px 9px' }}>Siparişten komisyon yok</span>
@@ -42,6 +42,7 @@ export default function Welcome() {
           Zaten hesabın var mı? <a href="#/giris" onClick={seen} style={{ fontWeight: 800, color: '#9A3412', textDecoration: 'underline' }}>Giriş yap</a>
         </p>
         <a href="#/kesfet" onClick={seen} className="small muted" style={{ textAlign: 'center', textDecoration: 'underline', padding: 8 }}>Kayıt olmadan göz at</a>
+        <p className="small muted" style={{ textAlign: 'center', margin: 0 }}><a className="link" href="#/yasal/gizlilik">Gizlilik</a> · <a className="link" href="#/yasal/kosullar">Koşullar</a> · <a className="link" href="#/kunye">İletişim</a></p>
       </div>
     </div>
   );

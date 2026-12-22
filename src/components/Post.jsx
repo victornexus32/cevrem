@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { sb } from '../supabase.js';
-import { timeAgo, ini, errText, uploadPhoto } from '../lib.js';
+import { timeAgo, ini, errText, uploadPhoto, removePhoto } from '../lib.js';
 import { Avatar, Icon, Star } from '../ui.jsx';
-import { go, useApp } from '../App.jsx';
+import { MoreMenu } from './Report.jsx';
+import { useApp } from '../App.jsx';
 
 export const POST_SELECT =
   '*, business:businesses!posts_business_id_fkey(id,name,plan,sponsor_until,is_demo,accent,logo_url,owner_id), author:profiles!posts_author_id_fkey(id,full_name,role,avatar_color,avatar_url), likes(user_id), comments(count)';
@@ -40,7 +41,7 @@ export default function PostCard({ post, onChange }) {
 
   async function remove() {
     const { error } = await sb.from('posts').delete().eq('id', post.id);
-    if (error) say(errText(error)); else { say('Gönderi silindi'); onChange?.(); }
+    if (error) say(errText(error)); else { removePhoto(post.image_url); say('Gönderi silindi'); onChange?.(); }
   }
 
   const head = isBizPost ? (
@@ -71,9 +72,9 @@ export default function PostCard({ post, onChange }) {
       <div className="row" style={{ padding: '10px 12px' }}>
         {head}
         {isBizPost && isSpon(post.business) && <span className="badge b-spon"><Star size={10} />Sponsorlu</span>}
-        {user && post.author?.id === user.id && <button className="icon-btn" style={{ width: 36, height: 36 }} aria-label="Gönderiyi sil" onClick={remove}><Icon n="close" size={16} /></button>}
+        <MoreMenu label="Gönderi seçenekleri" report={{ type: 'post', id: post.id }} blockId={isBizPost ? post.business?.owner_id : post.author?.id} blockName={name} onBlocked={onChange} onDelete={user && post.author?.id === user.id ? remove : null} />
       </div>
-      {post.image_url ? <img className="photo" src={post.image_url} alt="" loading="lazy" style={{ maxHeight: 460 }} />
+      {post.image_url ? <img className="photo" src={post.image_url} alt={post.text ? '' : name + ' paylaşımı'} loading="lazy" style={{ maxHeight: 460 }} />
         : post.color && post.kind !== 'post' ? <div style={{ height: 190, background: post.color }} /> : null}
       {post.text && <p style={{ margin: 0, padding: '10px 12px 2px', whiteSpace: 'pre-wrap' }}>{post.text}</p>}
       <div className="row" style={{ padding: '4px 6px 8px', gap: 2 }}>

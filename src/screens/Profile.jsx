@@ -3,6 +3,7 @@ import { sb } from '../supabase.js';
 import { errText, uploadPhoto } from '../lib.js';
 import { Top, Avatar, Icon, Sheet } from '../ui.jsx';
 import PostCard, { POST_SELECT } from '../components/Post.jsx';
+import { MoreMenu } from '../components/Report.jsx';
 import { go, useApp } from '../App.jsx';
 
 export default function Profile({ id }) {
@@ -22,18 +23,17 @@ export default function Profile({ id }) {
       if (b) { go('isletme/' + b.id); return; }
     }
     setP(prof || false);
-    const [{ data: ps }, fr, fg, mine] = await Promise.all([
+    const [{ data: ps }, { data: fc }, mine] = await Promise.all([
       sb.from('posts').select(POST_SELECT).eq('author_id', pid).order('created_at', { ascending: false }).limit(40),
-      sb.from('follows').select('*', { count: 'exact', head: true }).eq('followee_id', pid),
-      sb.from('follows').select('*', { count: 'exact', head: true }).eq('follower_id', pid),
+      sb.rpc('follow_counts', { p: pid }),
       user ? sb.from('follows').select('followee_id').eq('follower_id', user.id).eq('followee_id', pid).maybeSingle() : Promise.resolve({ data: null })
     ]);
-    setPosts(ps || []); setStats({ followers: fr.count || 0, following: fg.count || 0 }); setIFollow(!!mine.data);
+    setPosts(ps || []); setStats(fc || { followers: 0, following: 0 }); setIFollow(!!mine.data);
   }, [pid, user]);
   useEffect(() => { load(); }, [load]);
 
   if (!pid) return (
-    <div><Top title="Profil" /><div className="pad col"><p className="muted" style={{ margin: 0 }}>Profilini görmek için giriş yap.</p><button className="btn" onClick={() => needLogin()}>Giriş yap</button></div></div>
+    <div><Top title="Profil" /><div className="pad col"><p className="muted" style={{ margin: 0 }}>Profilini görmek için giriş yap.</p><button className="btn" onClick={() => needLogin()}>Giriş yap</button><a className="btn ghost" href="#/ayarlar">Ayarlar ve yasal metinler</a></div></div>
   );
   if (p === null) return <div><Top back={!!id} title="Profil" /><div className="empty">Yükleniyor…</div></div>;
   if (!p) return <div><Top back title="Profil" /><div className="empty">Profil bulunamadı.</div></div>;
@@ -50,16 +50,9 @@ export default function Profile({ id }) {
     const { data, error } = await sb.rpc('open_conversation', { other: p.id });
     if (error) say(errText(error)); else go('mesaj/' + data);
   }
-  async function block() {
-    if (needLogin()) return;
-    const { error } = await sb.from('blocks').insert({ blocker_id: user.id, blocked_id: p.id });
-    say(error ? errText(error) : 'Engellendi. Sana mesaj atamaz, gönderilerine yorum yapamaz.');
-  }
-  async function logout() { await sb.auth.signOut(); say('Çıkış yapıldı'); go('hosgeldin'); }
-
   return (
     <div>
-      <Top back={!!id && !own} title={own ? 'Profilim' : ''} right={own ? <button className="btn sm ghost" onClick={logout}><Icon n="logout" size={16} />Çıkış</button> : null} />
+      <Top back={!!id && !own} title={own ? 'Profilim' : ''} right={own ? <a className="icon-btn" href="#/ayarlar" aria-label="Ayarlar"><Icon n="gear" /></a> : <MoreMenu label="Profil seçenekleri" report={{ type: 'profile', id: p.id }} blockId={p.id} blockName={p.full_name} onBlocked={() => go('kesfet')} />} />
       <div className="row" style={{ padding: '14px 20px 0', gap: 18 }}>
         <Avatar name={p.full_name} color={p.avatar_color} url={p.avatar_url} size={84} />
         <div className="grow" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', textAlign: 'center' }}>
@@ -82,7 +75,6 @@ export default function Profile({ id }) {
           <>
             <button className={'btn sm grow' + (iFollow ? ' ghost' : '')} onClick={follow}>{iFollow ? 'Takiptesin' : 'Takip et'}</button>
             <button className="btn sm ghost grow" onClick={message}>Mesaj</button>
-            <button className="btn sm ghost" onClick={block}>Engelle</button>
           </>
         )}
       </div>

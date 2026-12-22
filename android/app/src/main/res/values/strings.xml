@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Çevrem</string>
+    <string name="title_activity_main">Çevrem</string>
+    <string name="package_name">com.cevrem.app</string>
+    <string name="custom_url_scheme">com.cevrem.app</string>
+</resources>

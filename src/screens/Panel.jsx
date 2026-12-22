@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { sb } from '../supabase.js';
-import { money, timeAgo, errText, uploadPhoto, ACCENTS } from '../lib.js';
+import { money, timeAgo, errText, uploadPhoto, removePhoto, ACCENTS } from '../lib.js';
 import { Icon, Sheet, Check, Star } from '../ui.jsx';
 import { Composer } from '../components/Post.jsx';
 import { StoryComposer } from './Feed.jsx';
-import { STATUS, PAYTXT } from './Orders.jsx';
+import { STATUS, PAYTXT, REQ } from './Orders.jsx';
+import { LegalForm } from '../components/Seller.jsx';
 import { go, useApp } from '../App.jsx';
 
-const TABS = [['siparisler', 'Siparişler'], ['vitrin', 'Vitrinim'], ['urunler', 'Ürünler'], ['paylas', 'Paylaş'], ['abonelik', 'Abonelik']];
+const TABS = [['siparisler', 'Siparişler'], ['vitrin', 'Vitrinim'], ['urunler', 'Ürünler'], ['paylas', 'Paylaş'], ['yasal', 'Yasal bilgiler'], ['abonelik', 'Paketim']];
 
 export default function Panel({ tab = 'siparisler' }) {
   const { user, isBiz, myBiz, needLogin } = useApp();
@@ -18,20 +19,21 @@ export default function Panel({ tab = 'siparisler' }) {
   const days = Math.max(0, Math.ceil((new Date(myBiz.trial_ends_at) - Date.now()) / 864e5));
   return (
     <div>
-      <div style={{ padding: 'calc(14px + env(safe-area-inset-top)) 16px 10px', borderBottom: '1px solid var(--line)' }}>
+      <div style={{ padding: 'calc(14px + var(--safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px 10px', borderBottom: '1px solid var(--line)' }}>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <span className="col" style={{ gap: 2 }}>
             <span style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: '.14em', color: 'var(--accent)' }}>ÇEVREM · SANAL VİTRİN</span>
             <h1 style={{ fontSize: 20 }}>{myBiz.name}</h1>
           </span>
-          <a className="btn sm ghost" href={'#/isletme/' + myBiz.id}>Vitrinimi gör</a>
+          <span className="row" style={{ gap: 4 }}><a className="btn sm ghost" href={'#/isletme/' + myBiz.id}>Vitrinimi gör</a><a className="icon-btn" href="#/ayarlar" aria-label="Ayarlar"><Icon n="gear" /></a></span>
         </div>
         {myBiz.plan === 'trial' && (
           <div className="row" style={{ marginTop: 10, background: 'var(--accent-soft)', borderRadius: 10, padding: '8px 10px', justifyContent: 'space-between' }}>
-            <span className="small" style={{ color: 'var(--accent-ink)' }}><b>Vitrin aboneliği:</b> Ücretsiz deneme · {days} gün kaldı · sonra ₺499/ay</span>
+            <span className="small" style={{ color: 'var(--accent-ink)' }}><b>Vitrin aboneliği:</b> Ücretsiz deneme · {days} gün kaldı</span>
             <span className="badge b-ok">0% komisyon</span>
           </div>
         )}
+        {myBiz.status !== 'onayli' && <a href="#/panel/yasal" className={'note ' + (myBiz.status === 'bekliyor' ? 'warn' : 'err')} style={{ display: 'block', marginTop: 10 }}>{myBiz.status === 'bekliyor' ? 'Vitrinin henüz yayında değil. Yasal bilgilerini gir; onaylanınca haritada görünür.' : myBiz.status === 'red' ? 'Başvurun onaylanmadı.' : 'Vitrinin askıya alındı.'}{myBiz.status_note ? ' Not: ' + myBiz.status_note : ''}</a>}
         <div className="hscroll" style={{ marginTop: 10 }}>
           {TABS.map(([k, l]) => <a key={k} href={'#/panel/' + k} className={'chip' + (tab === k ? ' on' : '')} style={tab === k ? { background: 'var(--accent)', color: 'var(--on-accent)', borderColor: 'var(--accent)' } : {}}>{l}</a>)}
         </div>
@@ -40,6 +42,7 @@ export default function Panel({ tab = 'siparisler' }) {
       {tab === 'vitrin' && <VitrinTab biz={myBiz} />}
       {tab === 'urunler' && <ProductsTab biz={myBiz} />}
       {tab === 'paylas' && <ShareTab biz={myBiz} />}
+      {tab === 'yasal' && <div className="pad"><h2 style={{ fontSize: 18, marginBottom: 8 }}>Yasal bilgiler</h2><LegalForm biz={myBiz} /></div>}
       {tab === 'abonelik' && <PlanTab biz={myBiz} days={days} />}
     </div>
   );
@@ -77,25 +80,24 @@ function OrdersTab({ biz }) {
   }
 
   const list = (orders || []).filter((o) => filter === 'aktif' ? !['tamam', 'iptal'].includes(o.status) : filter === 'tamam' ? o.status === 'tamam' : true);
-  const held = (orders || []).filter((o) => o.pay === 'kart' && o.payment_status === 'bekliyor').reduce((n, o) => n + Number(o.total), 0);
   const today = (orders || []).filter((o) => new Date(o.created_at).toDateString() === new Date().toDateString() && o.status !== 'iptal');
 
   return (
     <div className="col pad" style={{ gap: 10 }}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 8 }}>
-        {[['Aktif', (orders || []).filter((o) => !['tamam', 'iptal'].includes(o.status)).length], ['Bugün', money(today.reduce((n, o) => n + Number(o.total), 0))], ['Bekleyen ödeme', money(held)]].map(([l, v]) => (
+        {[['Aktif', (orders || []).filter((o) => !['tamam', 'iptal'].includes(o.status)).length], ['Bugün', money(today.reduce((n, o) => n + Number(o.total), 0))], ['Tamamlanan', (orders || []).filter((o) => o.status === 'tamam').length]].map(([l, v]) => (
           <div key={l} className="card col" style={{ padding: '8px 10px', gap: 0 }}><span className="small muted">{l}</span><b style={{ fontSize: 17 }}>{v}</b></div>
         ))}
       </div>
       <div className="row">
         {[['aktif', 'Aktif'], ['tamam', 'Tamamlanan'], ['hepsi', 'Hepsi']].map(([k, l]) => <button key={k} className={'chip' + (filter === k ? ' on' : '')} onClick={() => setFilter(k)}>{l}</button>)}
       </div>
+      <RequestList biz={biz} />
       {!orders && <div className="empty">Yükleniyor…</div>}
       {orders && list.length === 0 && <div className="empty">{filter === 'aktif' ? 'Şu an aktif sipariş yok. Yeni sipariş gelince burada canlı görünür.' : 'Sipariş yok.'}</div>}
       {list.map((o) => {
         const pickup = o.mode === 'gelal';
         const nx = NEXT[o.status]?.(pickup);
-        const card = o.pay === 'kart';
         return (
           <article key={o.id} className="card col" style={{ padding: '12px 14px', gap: 8 }}>
             <div className="row" style={{ justifyContent: 'space-between' }}>
@@ -105,11 +107,9 @@ function OrdersTab({ biz }) {
             <span className="small">{o.items.map((x) => `${x.qty} × ${x.name}`).join(', ')}</span>
             <span className="small muted">{pickup ? 'Gel-al' : 'Adrese teslim'} · {money(o.total)} · {timeAgo(o.created_at)}</span>
             {o.address && <span className="small"><b>Adres:</b> {o.address}</span>}
+            {o.contact_phone && <span className="small"><b>Telefon:</b> <a className="link" href={'tel:' + o.contact_phone.replace(/[^\d+]/g, '')}>{o.contact_phone}</a></span>}
             {o.note && <span className="small"><b>Not:</b> {o.note}</span>}
-            <div className="note small" style={{ background: card ? (o.payment_status === 'aktarildi' ? 'var(--ok-soft)' : 'var(--warn-soft)') : 'var(--soft)', color: card ? (o.payment_status === 'aktarildi' ? '#86EFAC' : 'var(--warn-ink)') : 'var(--muted)' }}>
-              {card ? (o.payment_status === 'aktarildi' ? `Hesabına aktarılıyor: ${money(o.total)} · komisyon yok (yalnızca iyzico işlem ücreti)` : o.payment_status === 'iade' ? 'İptal edildi, ödeme iade edilecek.' : `Kartla ödendi (test) · ${money(o.total)} bekliyor. Teslimi onaylayınca hesabına geçer.`)
-                : o.status === 'tamam' ? `Tahsil edildi · ${money(o.total)} tamamen senin` : `${PAYTXT[o.pay]} · ${money(o.total)} teslimatta tahsil edilecek`}
-            </div>
+            <div className="note soft small">{o.status === 'tamam' ? `Tahsil edildi · ${money(o.total)}` : o.status === 'iptal' ? 'İptal edildi' : `${PAYTXT[o.pay]} · ${money(o.total)} teslimatta tahsil edilecek`}</div>
             {nx && (
               <div className="row">
                 <button className="btn grow" style={{ background: nx[2], color: '#141414' }} onClick={() => (nx[1] === 'tamam' ? setConfirm(o) : setStatus(o, nx[1]))}>{nx[0]}</button>
@@ -123,7 +123,7 @@ function OrdersTab({ biz }) {
         {confirm && (
           <div className="col" style={{ gap: 10 }}>
             <h2 style={{ fontSize: 19 }}>Sipariş #{confirm.order_no} teslim edildi mi?</h2>
-            <p style={{ margin: 0 }} className="muted">{confirm.pay === 'kart' ? `Onaylayınca bekleyen ${money(confirm.total)} serbest kalır ve hesabına aktarılır. Bu işlem geri alınamaz.` : 'Onaylayınca sipariş tamamlanır ve geçmişe taşınır.'}</p>
+            <p style={{ margin: 0 }} className="muted">Onaylayınca sipariş tamamlanır. Bu işlem geri alınamaz.</p>
             <button className="btn block" style={{ background: '#4ADE80', color: '#0E0E0E' }} onClick={async () => { await setStatus(confirm, 'tamam'); setConfirm(null); say('Sipariş tamamlandı'); }}>Evet, teslim edildi</button>
             <button className="btn ghost block" onClick={() => setConfirm(null)}>Vazgeç</button>
           </div>
@@ -233,7 +233,8 @@ function ProductsTab({ biz }) {
     const { error } = p.id ? await sb.from('products').update(row).eq('id', p.id) : await sb.from('products').insert(row);
     if (error) say(errText(error)); else { setEdit(null); load(); say('Ürün kaydedildi'); }
   }
-  async function del(p) { const { error } = await sb.from('products').delete().eq('id', p.id); if (error) say(errText(error)); else { setEdit(null); load(); } }
+  async function del(p) { const { error } = await sb.from('products').delete().eq('id', p.id); if (error) say(errText(error)); else { removePhoto(p.image_url); setEdit(null); load(); } }
+  if (biz.category === 'Eczane') return <div className="pad"><div className="note warn">İlaç satışı ve tanıtımı internette yasak olduğu için eczaneler ürün listeleyemez.</div></div>;
 
   const sections = [...new Set((list || []).map((p) => p.section))];
   return (
@@ -282,26 +283,38 @@ function ShareTab({ biz }) {
   );
 }
 
+function RequestList({ biz }) {
+  const { say } = useApp();
+  const [list, setList] = useState([]);
+  const [reply, setReply] = useState({});
+  const load = useCallback(() => sb.from('order_requests').select('*, order:orders!inner(order_no,business_id)').eq('order.business_id', biz.id).eq('status', 'acik').order('created_at').then(({ data }) => setList(data || [])), [biz.id]);
+  useEffect(() => { load(); }, [load]);
+  return list.map((r) => (
+    <div key={r.id} className="card col" style={{ padding: 12, gap: 8, borderColor: 'var(--accent)' }}>
+      <b>#{r.order?.order_no} · {REQ[r.kind]}</b><span className="small muted">{timeAgo(r.created_at)}{r.kind === 'cayma' ? ' · bedeli bildirimden itibaren 14 gün içinde iade etmelisin' : ''}</span>
+      {r.text && <span>{r.text}</span>}
+      <input value={reply[r.id] || ''} onChange={(e) => setReply({ ...reply, [r.id]: e.target.value })} placeholder="Müşteriye yanıtın" aria-label="Yanıt" maxLength={1000} />
+      <button className="btn sm" disabled={!(reply[r.id] || '').trim()} onClick={async () => { const { error } = await sb.rpc('reply_order_request', { p_id: r.id, p_reply: reply[r.id] }); if (error) say(errText(error)); else { say('Yanıt gönderildi'); load(); } }}>Yanıtla</button>
+    </div>
+  ));
+}
+
 function PlanTab({ biz, days }) {
   const spon = biz.plan === 'pro' || (biz.sponsor_until && new Date(biz.sponsor_until) > new Date());
+  const ended = biz.plan === 'trial' && days === 0;
   return (
     <div className="col pad" style={{ gap: 14 }}>
       <div className="card col" style={{ padding: 16, gap: 4 }}>
         <span className="small muted">Mevcut paket</span>
-        <b style={{ fontSize: 20 }}>{biz.plan === 'trial' ? `Ücretsiz deneme · ${days} gün kaldı` : biz.plan === 'pro' ? 'Pro' : biz.plan === 'vitrin' ? 'Vitrin' : 'Temel kayıt'}</b>
+        <b style={{ fontSize: 20 }}>{biz.plan === 'trial' ? (ended ? 'Ücretsiz dönem bitti' : `Ücretsiz dönem · ${days} gün kaldı`) : biz.plan === 'pro' ? 'Pro' : biz.plan === 'vitrin' ? 'Vitrin' : 'Temel kayıt'}</b>
         {spon && <span className="badge b-spon" style={{ alignSelf: 'flex-start' }}><Star size={10} />Sponsorlu</span>}
       </div>
-      {[
-        { name: 'Vitrin', price: '₺499 / ay', items: ['Mini site gibi vitrin', 'Menü / katalog', 'Online sipariş, gel-al', 'Hikâye ve paylaşım', 'Siparişten sıfır komisyon'] },
-        { name: 'Pro', price: '₺1.999 / ay', items: ['Vitrin paketindeki her şey', 'Sürekli sponsorlu: haritada sarı yıldız, akışta üstte', 'Yarıçap küçülse de haritada görünür', 'Yakındaki müşterilere kampanya bildirimi (günde en fazla 2, sadece kampanya varken)'] }
-      ].map((p) => (
-        <div key={p.name} className="card col" style={{ padding: 16, gap: 8, borderColor: p.name === 'Pro' ? 'var(--accent)' : 'var(--line)', borderWidth: p.name === 'Pro' ? 1.5 : 1 }}>
-          <div className="row" style={{ justifyContent: 'space-between' }}><b style={{ fontSize: 18 }}>{p.name}</b><b>{p.price}</b></div>
-          {p.items.map((t) => <span key={t} className="row small" style={{ gap: 8 }}><Icon n="check" color="#4ADE80" size={16} w={2.6} />{t}</span>)}
-          <button className="btn block" disabled>Ödeme altyapısı bağlanınca aktif olacak</button>
-        </div>
-      ))}
-      <div className="note soft">Abonelik ödemesi iyzico ile alınacak. Şu an deneme dönemindesin, tüm Vitrin özellikleri açık.</div>
+      <div className="card col" style={{ padding: 16, gap: 8 }}>
+        <b>Paketinde neler var?</b>
+        {['Mini site gibi vitrin', 'Ürün listesi ve menü', 'Online sipariş ve gel-al', 'Hikâye, paylaşım ve müşteri mesajları', 'Siparişten sıfır komisyon'].map((t) => <span key={t} className="row small" style={{ gap: 8 }}><Icon n="check" color="#4ADE80" size={16} w={2.6} />{t}</span>)}
+      </div>
+      <div className="note soft">Senden ücret alınmaz ve kart bilgisi istenmez. Ücretsiz dönem bitince vitrin ve sipariş kapanır, haritadaki temel kaydın kalır. Hiçbir pakete kendiliğinden geçiş yapılmaz.</div>
+      <a className="link small" href="#/yasal/aracilik">İşletme aracılık sözleşmesi</a>
     </div>
   );
 }

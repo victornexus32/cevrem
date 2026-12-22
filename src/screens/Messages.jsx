@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { sb } from '../supabase.js';
 import { errText, timeAgo } from '../lib.js';
 import { Top, Avatar, Icon } from '../ui.jsx';
-import { useApp } from '../App.jsx';
+import { MoreMenu } from '../components/Report.jsx';
+import { go, useApp } from '../App.jsx';
 
 const otherOf = (c, me) => (c.user_a === me ? c.b : c.a);
 
@@ -40,7 +41,7 @@ export function Inbox() {
 }
 
 export function Chat({ id }) {
-  const { user, needLogin, say } = useApp();
+  const { user, needLogin } = useApp();
   const [conv, setConv] = useState(null);
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState('');
@@ -50,7 +51,7 @@ export function Chat({ id }) {
   useEffect(() => {
     if (!user) { needLogin(); return; }
     sb.from('conversations').select('*, a:profiles!conversations_user_a_fkey(id,full_name,avatar_color,avatar_url,role), b:profiles!conversations_user_b_fkey(id,full_name,avatar_color,avatar_url,role)').eq('id', id).maybeSingle().then(({ data }) => setConv(data || false));
-    sb.from('messages').select('*').eq('conversation_id', id).order('created_at').limit(200).then(({ data }) => setMsgs(data || []));
+    sb.from('messages').select('*').eq('conversation_id', id).order('created_at', { ascending: false }).limit(200).then(({ data }) => setMsgs((data || []).reverse()));
     const ch = sb.channel('m-' + id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'conversation_id=eq.' + id },
       (p) => setMsgs((m) => (m.some((x) => x.id === p.new.id) ? m : [...m, p.new]))).subscribe();
     return () => { sb.removeChannel(ch); };
@@ -65,17 +66,12 @@ export function Chat({ id }) {
     if (error) { setErr(errText(error)); return; }
     setText(''); setMsgs((m) => (m.some((x) => x.id === data.id) ? m : [...m, data]));
   }
-  async function block() {
-    const o = otherOf(conv, user.id);
-    const { error } = await sb.from('blocks').insert({ blocker_id: user.id, blocked_id: o.id });
-    say(error ? errText(error) : o.full_name + ' engellendi. Sana mesaj atamaz, yorum yapamaz.');
-  }
 
   if (!conv) return <div><Top back title="Sohbet" /><div className="empty">{conv === false ? 'Sohbet bulunamadı.' : 'Yükleniyor…'}</div></div>;
   const o = otherOf(conv, user.id);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
-      <Top back right={<button className="btn sm ghost" onClick={block}>Engelle</button>}>
+      <Top back right={<MoreMenu label="Sohbet seçenekleri" report={{ type: 'profile', id: o.id }} blockId={o.id} blockName={o.full_name} onBlocked={() => go('mesajlar')} />}>
         <a href={o.role === 'business' ? undefined : '#/profil/' + o.id} className="row grow" style={{ gap: 10 }}>
           <Avatar name={o.full_name} color={o.role === 'business' ? '#141414' : o.avatar_color} url={o.avatar_url} size={36} />
           <b>{o.full_name}</b>{o.role === 'business' && <span className="badge b-biz">İşletme</span>}
@@ -85,14 +81,15 @@ export function Chat({ id }) {
         {msgs.map((m) => {
           const me = m.sender_id === user.id;
           return (
-            <div key={m.id} style={{ display: 'flex', justifyContent: me ? 'flex-end' : 'flex-start' }}>
-              <div style={{ maxWidth: '78%', padding: '9px 12px', borderRadius: 14, background: me ? 'var(--accent)' : 'var(--soft)', color: me ? 'var(--on-accent)' : 'var(--ink)', whiteSpace: 'pre-wrap' }}>{m.text}</div>
+            <div key={m.id} style={{ display: 'flex', alignItems: 'center', justifyContent: me ? 'flex-end' : 'flex-start' }}>
+              <div style={{ maxWidth: '78%', padding: '9px 12px', borderRadius: 14, background: me ? 'var(--accent)' : 'var(--soft)', color: me ? 'var(--on-accent)' : 'var(--ink)', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{m.text}</div>
+              {!me && <MoreMenu label="Mesajı şikâyet et" color="var(--muted)" report={{ type: 'message', id: m.id }} blockId={o.id} blockName={o.full_name} onBlocked={() => go('mesajlar')} />}
             </div>
           );
         })}
         <div ref={end} />
       </div>
-      <form onSubmit={send} style={{ position: 'sticky', bottom: 0, background: 'var(--bg)', borderTop: '1px solid var(--line)', padding: '8px 12px calc(10px + env(safe-area-inset-bottom))' }}>
+      <form onSubmit={send} style={{ position: 'sticky', bottom: 0, background: 'var(--bg)', borderTop: '1px solid var(--line)', padding: '8px 12px calc(10px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))' }}>
         {err && <div className="note err small" role="alert" style={{ marginBottom: 6 }}>{err}</div>}
         <div className="row">
           <label className="sr" htmlFor="msg">Mesaj yaz</label>
