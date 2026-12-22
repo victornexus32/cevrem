@@ -56,7 +56,7 @@ export default function Discover() {
   // in-app "yakında fırsat" nudge: max 2 per day, only campaigns within 1 km
   useEffect(() => {
     if (!list || nudge !== null) return;
-    const near = list.filter((b) => b.sponsored && b.campaign && b.distance_km <= 1);
+    const near = list.filter((b) => !b.is_demo && b.sponsored && b.campaign && b.distance_km <= 1);
     if (near.length && nudgeAllowed()) { setNudge(near[0]); nudgeCount(); } else setNudge(false);
   }, [list]); // eslint-disable-line
 
@@ -149,7 +149,7 @@ export default function Discover() {
               <span className="row wrap" style={{ gap: 5 }}>
                 {b.sponsored && <span className="badge b-spon"><Star size={10} />Sponsorlu</span>}
                 {b.distance_km > radius && <span className="badge b-user">Yarıçap dışında</span>}
-                {(b.delivers || b.pickup) && !b.showcase_only && <span className="badge b-ok">Sipariş verilebilir</span>}
+                {!b.is_demo && b.has_vitrin && (b.delivers || b.pickup) && !b.showcase_only && <span className="badge b-ok">Sipariş verilebilir</span>}
                 {b.showcase_only && <span className="badge b-blue">Vitrin</span>}
                 {b.is_demo && <span className="badge b-demo">Örnek</span>}
               </span>

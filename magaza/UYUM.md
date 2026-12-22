@@ -25,3 +25,4 @@ Bu liste hukuki görüş değildir. Yayından önce bir avukata okutulmalıdır.
 6. Supabase: kendi e-posta servisi (SMTP), site ve yönlendirme adresleri, sızdırılmış şifre koruması.
 7. Şikâyetler her gün Yönetim ekranından incelenmeli.
 8. Paket satışı başlarsa Google Play Billing ve Apple IAP bağlanmalı.
+9. Süresi dolan verileri silen `temizlik` fonksiyonu hazır; her gün çalışması için zamanlayıcı kurulmalı.
