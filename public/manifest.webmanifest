@@ -1,12 +1,12 @@
 {
   "name": "Çevrem",
   "short_name": "Çevrem",
-  "description": "Çevrendeki her dükkân, her fırsat ve her komşu tek uygulamada.",
+  "description": "İlindeki her şey tek uygulamada.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#C2410C",
+  "background_color": "#0a0c12",
+  "theme_color": "#0a0c12",
   "lang": "tr",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VERSION_CODE: ${{ github.run_number }}
-      APP_VERSION: 1.1.${{ github.run_number }}
+      APP_VERSION: 2.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,11 +38,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug bundleRelease --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../Cevrem.apk
+          # Mağaza paketi imzasız çıkar; yükleme anahtarıyla depo dışında imzalanır (anahtar depoya hiç girmez).
+          cp app/build/outputs/bundle/release/app-release.aab ../Cevrem-${{ github.run_number }}-imzasiz.aab
       - uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main'
         with:
-          tag_name: v1.1.${{ github.run_number }}
-          name: Çevrem 1.1.${{ github.run_number }} (Android test)
-          body: Telefona yüklenebilir test sürümü (APK).
-          files: Cevrem.apk
+          tag_name: v2.0.${{ github.run_number }}
+          name: Çevrem 2.0.${{ github.run_number }} (Android)
+          body: Telefona yüklenebilir test sürümü (APK) ve Google Play için imzasız paket (AAB).
+          files: |
+            Cevrem.apk
+            Cevrem-${{ github.run_number }}-imzasiz.aab
           make_latest: true
