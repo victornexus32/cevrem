@@ -1,0 +1,281 @@
+import React, { useMemo, useState } from 'react';
+import { useApp } from '../store.jsx';
+import { Ikon, Ust, Rozet, Puan, Ciplar, Ara, Bos, Avatar, Ornek } from '../ui.jsx';
+import { Art, Pic } from '../art.jsx';
+import { MODUL, ACIL_NUMARALAR } from '../data/moduller.js';
+import { IL, ilceler } from '../data/iller.js';
+import { KampanyaKart, EtkinlikSatir } from './Ana.jsx';
+import { para, sureYaz, tarihYaz } from '../data/ornek.js';
+
+export default function Modul({ id }) {
+  const { moduller } = useApp();
+  const m = moduller.find((x) => x.id === id);
+  if (!m?.acik) return (<div><Ust baslik={MODUL[id]?.ad} /><Bos ikon="EyeOff" baslik="Bu bölüm bu ilde kapalı" metin="Yönetim panelinden açılabilir." /></div>);
+  const ad = m.ad || MODUL[id].ad;
+  const E = { sofra: Vitrinler, mekan: Vitrinler, firma: Vitrinler, kampanya: Kampanyalar, kariyer: Kariyer, etkinlik: Etkinlikler, haber: Haberler, eczane: Eczane, pazar: Pazar, usta: Usta, kurum: Kurumlar, ulasim: Ulasim, kan: Kan, gezi: Gezi, kayip: Kayip, anket: Anket }[id];
+  return <E id={id} ad={ad} />;
+}
+
+const UstM = ({ id, ad, sag }) => { const { s } = useApp(); return <Ust baslik={ad} alt={`${IL[s.il].ad} · ${MODUL[id].aciklama}`} sag={sag} />; };
+
+function Vitrinler({ id, ad }) {
+  const { veri, git } = useApp();
+  const tum = veri.isletmeler.filter((b) => b.tur === id);
+  const kats = ['Tümü', ...new Set(tum.map((b) => b.kategori))];
+  const [k, setK] = useState('Tümü'); const [q, setQ] = useState(''); const [sira, setSira] = useState('yakin');
+  const l = tum.filter((b) => (k === 'Tümü' || b.kategori === k) && (!q || b.ad.toLocaleLowerCase('tr').includes(q.toLocaleLowerCase('tr'))))
+    .sort((a, b) => (b.sponsor - a.sponsor) || (sira === 'puan' ? b.puan - a.puan : a.mesafe - b.mesafe));
+  return (
+    <div>
+      <UstM id={id} ad={ad} sag={<button className="ib" aria-label="Sırala" onClick={() => setSira(sira === 'yakin' ? 'puan' : 'yakin')}><Ikon ad="ArrowUpDown" size={18} /></button>} />
+      <Ara deger={q} setDeger={setQ} yer={id === 'sofra' ? 'Restoran ya da yemek ara' : id === 'mekan' ? 'Kafe, okey salonu, çay bahçesi' : 'Kuaför, kasap, terzi…'} />
+      <Ciplar liste={kats} deger={k} setDeger={setK} />
+      {id === 'sofra' && <div className="uyari" style={{ marginBottom: 12, background: 'var(--accs)', borderColor: 'rgba(255,138,61,.3)', color: '#ffd2b0' }}><b>Komisyonsuz sipariş.</b> Ödeme kapıda nakit ya da kartla, teslimatı restoran yapar.</div>}
+      <div className="kucuk mut pad" style={{ paddingBottom: 8 }}>{l.length} işletme · {sira === 'yakin' ? 'yakına göre' : 'puana göre'}</div>
+      <div className="liste">{l.map((b) => (
+        <button key={b.id} className="satir" onClick={() => git('isletme', { id: b.id })}>
+          <div className="satir-g"><Art kind={b.art} /></div>
+          <div className="grow">
+            <div className="row" style={{ gap: 6 }}>{b.sponsor && <Rozet renk="var(--sari)"><Ikon ad="TrendingUp" size={10} />Öne çıkan</Rozet>}<span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span></div>
+            <b>{b.ad}</b>
+            <div className="m"><Puan p={b.puan} n={b.yorum} /><span className="ayrac" />{b.kategori}<span className="ayrac" />{b.mesafe} km</div>
+            {id === 'sofra' && <div className="m">{b.teslimat ? `Teslimat ${b.sure} · Min. ${para(b.min)}` : 'Yalnızca gel al'}</div>}
+            {id === 'mekan' && <div className="m">{(b.ozellik || []).join(' · ')}</div>}
+          </div>
+        </button>))}</div>
+    </div>
+  );
+}
+
+function Kampanyalar({ id, ad }) {
+  const { veri, s, isletme, git } = useApp();
+  const [t, setT] = useState('hepsi');
+  const kartlar = veri.kampanyalar.filter((k) => k.tip === 'damga');
+  return (
+    <div>
+      <UstM id={id} ad={ad} />
+      <div className="sekmeli">{[['hepsi', 'İndirimler'], ['kartim', 'Damga kartlarım'], ['kupon', 'Kuponlarım']].map(([v, l]) => <button key={v} className={t === v ? 'on' : ''} onClick={() => setT(v)}>{l}</button>)}</div>
+      {t === 'hepsi' && <div className="grid2">{veri.kampanyalar.map((k) => <KampanyaKart key={k.id} k={k} />)}</div>}
+      {t === 'kartim' && <div className="liste">{kartlar.map((k) => { const n = s.damga[k.id] || 0; return (
+        <button key={k.id} className="satir" onClick={() => git('kampanya', { id: k.id })}>
+          <div className="satir-g" style={{ width: 56, height: 56 }}><Art kind={k.art} /></div>
+          <div className="grow"><b>{isletme(k.bid)?.ad}</b><div className="m">{k.baslik}</div><div className="sayac"><b style={{ width: `${(n / k.damga) * 100}%` }} /></div></div>
+          <b>{n}/{k.damga}</b>
+        </button>); })}</div>}
+      {t === 'kupon' && (Object.keys(s.kuponlar).length ? <div className="grid2">{veri.kampanyalar.filter((k) => s.kuponlar[k.id]).map((k) => <KampanyaKart key={k.id} k={k} />)}</div> : <Bos ikon="Ticket" baslik="Henüz kupon kullanmadın" metin="Bir indirime dokun, QR kodu kasada okut." />)}
+    </div>
+  );
+}
+
+function Kariyer({ id, ad }) {
+  const { veri, git, s } = useApp();
+  const [k, setK] = useState('Tümü');
+  const l = [...(s.ilanlar || []).filter((x) => x.il === s.il && x.tur === 'kariyer'), ...veri.kariyer].filter((x) => k === 'Tümü' || x.tip === k);
+  return (
+    <div>
+      <UstM id={id} ad={ad} sag={<button className="btn kucuk" onClick={() => git('paylas', { tur: 'kariyer' })}><Ikon ad="Plus" size={15} />İlan ver</button>} />
+      <Ciplar liste={['Tümü', 'Tam zamanlı', 'Yarı zamanlı', 'Esnek']} deger={k} setDeger={setK} />
+      <div className="liste">{l.map((x) => (
+        <button key={x.id} className="satir" onClick={() => git('detay', { tur: 'kariyer', id: x.id })}>
+          <div className="satir-g" style={{ width: 56, height: 56 }}><Pic src={x.foto} art={x.art} /></div>
+          <div className="grow"><b>{x.pozisyon}</b><div className="m">{x.firma} · {x.ilce}</div><div className="row" style={{ gap: 6, marginTop: 4 }}><Rozet renk="#7c8cff">{x.tip}</Rozet>{s.basvurular[x.id] && <Rozet renk="var(--ok)">Başvuruldu</Rozet>}</div></div>
+          <span className="kucuk" style={{ fontWeight: 800 }}>{x.maas}</span>
+        </button>))}</div>
+    </div>
+  );
+}
+
+function Etkinlikler({ id, ad }) {
+  const { veri } = useApp();
+  const [k, setK] = useState('Tümü');
+  const l = veri.etkinlikler.filter((e) => k === 'Tümü' || e.tur === k || (k === 'Ücretsiz' && !e.fiyat));
+  return (<div><UstM id={id} ad={ad} /><Ciplar liste={['Tümü', 'Konser', 'Tiyatro', 'Festival', 'Atölye', 'Ücretsiz']} deger={k} setDeger={setK} />
+    <div className="liste">{l.map((e) => <EtkinlikSatir key={e.id} e={e} />)}</div></div>);
+}
+
+function Haberler({ id, ad }) {
+  const { veri, git } = useApp();
+  const [k, setK] = useState('Tümü');
+  const l = veri.haberler.filter((h) => k === 'Tümü' || h.kategori === k);
+  return (
+    <div><UstM id={id} ad={ad} /><Ciplar liste={['Tümü', ...new Set(veri.haberler.map((h) => h.kategori))]} deger={k} setDeger={setK} />
+      <div className="liste">
+        {l[0] && <button className="afis" style={{ width: '100%', maxWidth: 'none' }} onClick={() => git('detay', { tur: 'haber', id: l[0].id })}><Art kind={l[0].art} /><div className="ets"><Rozet renk="#4dd4ac">{l[0].kategori}</Rozet></div><div className="afis-m"><b>{l[0].baslik}</b><small>{l[0].kaynak} · {sureYaz(l[0].dk)} önce</small></div></button>}
+        {l.slice(1).map((h) => (
+          <button key={h.id} className="satir" onClick={() => git('detay', { tur: 'haber', id: h.id })}>
+            <div className="grow"><span className="kucuk" style={{ color: '#4dd4ac', fontWeight: 800 }}>{h.kategori}</span><b style={{ fontSize: 14.5 }}>{h.baslik}</b><div className="m">{h.kaynak} · {sureYaz(h.dk)} önce</div></div>
+            <div className="satir-g" style={{ width: 64, height: 64 }}><Art kind={h.art} /></div>
+          </button>))}
+      </div>
+      <p className="kucuk mut pad" style={{ paddingTop: 14 }}>Haberler ilin yerel kaynaklarından kendiliğinden toplanır. Başlık ve kısa özet gösterilir, haberin tamamı kaynağın sitesinde açılır.</p>
+    </div>
+  );
+}
+
+function Eczane({ id, ad }) {
+  const { veri, s } = useApp();
+  const [ilce, setIlce] = useState('Tümü');
+  const l = veri.eczaneler.filter((e) => ilce === 'Tümü' || e.ilce === ilce);
+  const saat = new Date().getHours();
+  const tarih = new Date(); if (saat < 8) tarih.setDate(tarih.getDate() - 1);
+  return (
+    <div><UstM id={id} ad={ad} />
+      <div className="ecz-ust">
+        <div className="row"><Rozet renk="#ff5c7a"><Ikon ad="Moon" size={11} />Nöbetçi eczaneler</Rozet><span className="grow" /><span className="kucuk" style={{ color: '#ffc2cf' }}>{tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</span></div>
+        <p style={{ margin: '10px 0 4px', fontSize: 13, color: '#ffd6df' }}>Nöbet sabah 08:00'de devredilir. Gece yarısından sonra da doğru liste gösterilir.</p>
+        {l.slice(0, 3).map((e) => <EczSatir key={e.id} e={e} />)}
+      </div>
+      <Ciplar liste={['Tümü', ...ilceler(s.il)]} deger={ilce} setDeger={setIlce} />
+      <div className="liste">{l.slice(3).map((e) => <div key={e.id} className="satir" style={{ display: 'block' }}><EczSatir e={e} /></div>)}</div>
+      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Liste her gün eczacı odasının yayımladığı nöbet listesinden alınır. <Ornek /></p>
+    </div>
+  );
+}
+function EczSatir({ e }) {
+  return (
+    <div className="ecz-s" style={{ borderTop: 0 }}>
+      <span className="yuv" style={{ color: 'var(--ok)' }}><Ikon ad="Cross" size={19} /></span>
+      <div className="grow"><b>{e.ad}</b><div className="kucuk" style={{ opacity: .8 }}>{e.ilce} · {e.adres}</div></div>
+      <a className="ib" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.ad + ' ' + e.adres)} target="_blank" rel="noreferrer" aria-label="Yol tarifi"><Ikon ad="Navigation" size={16} /></a>
+      <a className="ib" href={'tel:' + e.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={16} /></a>
+    </div>
+  );
+}
+
+function Pazar({ id, ad }) {
+  const { veri, git, s } = useApp();
+  const l = [...(s.ilanlar || []).filter((x) => x.il === s.il && x.tur === 'pazar'), ...veri.pazar];
+  return (
+    <div><UstM id={id} ad={ad} sag={<button className="btn kucuk" onClick={() => git('paylas', { tur: 'pazar' })}><Ikon ad="Plus" size={15} />İlan ver</button>} />
+      <div className="grid2" style={{ paddingTop: 4 }}>{l.map((x) => (
+        <button key={x.id} className="kart" style={{ textAlign: 'left' }} onClick={() => git('detay', { tur: 'pazar', id: x.id })}>
+          <div style={{ aspectRatio: '1', background: 'var(--kart2)' }}><Pic src={x.foto} art={x.art} style={{ width: '100%', height: '100%' }} /></div>
+          <div style={{ padding: 10 }}><b style={{ fontSize: 16 }}>{para(x.fiyat)}</b><div className="kucuk" style={{ lineHeight: 1.3, margin: '2px 0' }}>{x.baslik}</div><div className="kucuk mut">{x.ilce}</div></div>
+        </button>))}</div>
+      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Pazar'da ödeme uygulama dışında, alıcı ile satıcı arasında yapılır. Çevrem aracılık etmez ve ücret almaz.</p>
+    </div>
+  );
+}
+
+function Usta({ id, ad }) {
+  const { veri, git } = useApp();
+  const alanlar = [...new Set(veri.ustalar.map((u) => u.alan))];
+  const [k, setK] = useState('Tümü');
+  const l = veri.ustalar.filter((u) => k === 'Tümü' || u.alan === k);
+  return (
+    <div><UstM id={id} ad={ad} />
+      <div className="izgara" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))', paddingTop: 4 }}>
+        {alanlar.map((a) => { const u = veri.ustalar.find((x) => x.alan === a); return <button key={a} className="mod" onClick={() => setK(k === a ? 'Tümü' : a)}><span className="mod-k" style={{ '--c': k === a ? '#ff8a3d' : '#f4a261' }}><Ikon ad={u.ikon} size={22} /></span>{a}</button>; })}
+      </div>
+      <div className="liste" style={{ paddingTop: 10 }}>{l.map((u) => (
+        <div key={u.id} className="satir">
+          <Avatar u={{ ad: u.ad, renk: '#f4a261' }} size={48} />
+          <div className="grow"><b>{u.ad}</b><div className="m">{u.alan} · {u.ilce}</div><div className="m"><Puan p={u.puan} /> · {u.is} iş</div></div>
+          <button className="ib" aria-label="Mesaj" onClick={() => git('sohbet', { id: 'usta-' + u.id, ad: u.ad })}><Ikon ad="MessageCircle" size={17} /></button>
+          <a className="ib" href={'tel:' + u.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={17} /></a>
+        </div>))}</div>
+    </div>
+  );
+}
+
+function Kurumlar({ id, ad }) {
+  const { veri, s } = useApp();
+  const il = IL[s.il];
+  return (
+    <div><UstM id={id} ad={ad} />
+      <div className="ecz-ust" style={{ background: 'linear-gradient(135deg,#123a52,#0b1d2b)', borderColor: 'rgba(142,202,230,.3)' }}>
+        <b>Acil ve kısa numaralar</b><p className="kucuk" style={{ color: '#bfe3f2', margin: '4px 0 6px' }}>Türkiye genelinde geçerlidir. Dokununca arar.</p>
+        {ACIL_NUMARALAR.slice(0, 6).map(([no, a, alt]) => (
+          <a key={no} className="ecz-s" href={'tel:' + no}><span className="yuv" style={{ fontWeight: 800, fontSize: 14, width: 52 }}>{no}</span><div className="grow"><b style={{ fontSize: 14 }}>{a}</b><div className="kucuk" style={{ opacity: .75 }}>{alt}</div></div><Ikon ad="Phone" size={16} /></a>))}
+      </div>
+      {veri.kurumlar.map((g) => (
+        <section key={g.grup}><div className="bolge-b">{g.grup}</div>
+          <div className="kart" style={{ margin: '0 16px' }}>{g.liste.map((k) => (
+            <div key={k} className="menu-s"><span className="yuv" style={{ color: '#8ecae6' }}><Ikon ad="Landmark" size={18} /></span>
+              <div className="grow"><b>{k}</b><div className="kucuk mut">Telefon, adres ve çalışma saati yönetimden girilecek</div></div></div>))}</div>
+        </section>))}
+      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>{il.ad} için kurum bilgileri yalnızca kurumların kendi resmi sitelerinden alınır ve her kaydın altında kaynağı yazar.</p>
+    </div>
+  );
+}
+
+function Ulasim({ id, ad }) {
+  const { veri } = useApp();
+  const [ac, setAc] = useState(veri.hatlar[0]?.id);
+  const simdi = new Date(); const dk = simdi.getHours() * 60 + simdi.getMinutes();
+  const sonraki = (h) => h.seferler.find((t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b >= dk; });
+  return (
+    <div><UstM id={id} ad={ad} />
+      <div className="liste">{veri.hatlar.map((h) => { const n = sonraki(h); return (
+        <div key={h.id} className="kart">
+          <button className="menu-s" onClick={() => setAc(ac === h.id ? null : h.id)}>
+            <span className="yuv" style={{ background: 'rgba(72,202,228,.15)', color: '#48cae4', fontWeight: 800 }}>{h.no}</span>
+            <div className="grow"><b>{h.ad}</b><div className="kucuk mut">{n ? `Sıradaki sefer ${n}` : 'Bugün sefer kalmadı'}</div></div>
+            <Ikon ad={ac === h.id ? 'ChevronUp' : 'ChevronDown'} size={18} color="var(--mut)" />
+          </button>
+          {ac === h.id && <div className="kart-p" style={{ paddingTop: 0 }}>
+            <div className="col" style={{ gap: 0, margin: '4px 0 12px' }}>{h.duraklar.map((d, i) => <div key={i} className="row" style={{ gap: 10, fontSize: 13.5 }}><span style={{ width: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}><i style={{ width: 2, height: 8, background: i ? '#48cae4' : 'transparent' }} /><i style={{ width: 10, height: 10, borderRadius: 5, border: '2px solid #48cae4', background: i === 0 || i === h.duraklar.length - 1 ? '#48cae4' : 'var(--kart)' }} /><i style={{ width: 2, height: 8, background: i < h.duraklar.length - 1 ? '#48cae4' : 'transparent' }} /></span>{d}</div>)}</div>
+            <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{h.seferler.map((t) => <span key={t} className="cip" style={{ padding: '5px 9px', fontSize: 12, ...(t === n ? { background: '#48cae4', color: '#06222b' } : {}) }}>{t}</span>)}</div>
+          </div>}
+        </div>); })}</div>
+      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Hat ve saatler belediyenin yayımladığı tarifelerden alınır. <Ornek /></p>
+    </div>
+  );
+}
+
+function Kan({ id, ad }) {
+  const { veri, s, set, say } = useApp();
+  const katil = (k) => { set((o) => ({ kanKatil: { ...o.kanKatil, [k.id]: !o.kanKatil[k.id] } })); say(s.kanKatil[k.id] ? 'Katılımın geri alındı' : 'Teşekkürler. Hastane seni arayacak.'); };
+  return (
+    <div><UstM id={id} ad={ad} />
+      <div className="liste">{veri.kan.map((k) => (
+        <div key={k.id} className="kart kart-p" style={{ borderColor: k.aciliyet === 'Çok acil' ? 'rgba(255,77,77,.5)' : undefined }}>
+          <div className="row"><span className="yuv" style={{ width: 58, height: 58, borderRadius: 18, background: 'rgba(255,77,77,.14)', color: '#ff6b6b', fontWeight: 800, fontSize: 15 }}>{k.grup}</span>
+            <div className="grow"><Rozet renk={k.aciliyet === 'Normal' ? '#ffc94d' : '#ff4d4d'}>{k.aciliyet}</Rozet><b style={{ display: 'block', marginTop: 4 }}>{k.hastane}</b><div className="kucuk mut">{k.unite} ünite · {sureYaz(k.saat * 60)} önce · {k.katilan + (s.kanKatil[k.id] ? 1 : 0)} gönüllü</div></div></div>
+          <button className={'btn tam ' + (s.kanKatil[k.id] ? 'ikinci' : 'kirmizi')} style={{ marginTop: 12 }} onClick={() => katil(k)}>{s.kanKatil[k.id] ? 'Gönüllüsün · geri al' : 'Bağış için gönüllü ol'}</button>
+        </div>))}</div>
+      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Kan çağrısını yalnızca doğrulanmış hastane ve Kızılay hesapları açabilir. Telefonun yalnızca çağrıyı açan hastaneyle paylaşılır. <Ornek /></p>
+    </div>
+  );
+}
+
+function Gezi({ id, ad }) {
+  const { veri } = useApp();
+  return (<div><UstM id={id} ad={ad} /><div className="grid2">{veri.gezi.map((g) => (
+    <div key={g.id} className="kk"><Art kind={g.art} /><div className="kk-m"><b style={{ fontSize: 16 }}>{g.ad}</b><small><Puan p={g.puan} /></small></div></div>))}</div></div>);
+}
+
+function Kayip({ id, ad }) {
+  const { veri, git, s } = useApp();
+  const [k, setK] = useState('Tümü');
+  const l = [...(s.ilanlar || []).filter((x) => x.il === s.il && x.tur === 'kayip'), ...veri.kayip].filter((x) => k === 'Tümü' || x.durum === k);
+  return (
+    <div><UstM id={id} ad={ad} sag={<button className="btn kucuk" onClick={() => git('paylas', { tur: 'kayip' })}><Ikon ad="Plus" size={15} />Bildir</button>} />
+      <Ciplar liste={['Tümü', 'Kayıp', 'Bulundu']} deger={k} setDeger={setK} />
+      <div className="liste">{l.map((x) => (
+        <div key={x.id} className="satir">
+          <div className="satir-g"><Pic src={x.foto} art={x.art} /></div>
+          <div className="grow"><Rozet renk={x.durum === 'Kayıp' ? '#ffb4a2' : '#2ee59d'}>{x.durum}</Rozet><b style={{ marginTop: 4 }}>{x.baslik}</b><div className="m">{x.yer} · {x.not}</div></div>
+          <button className="ib" aria-label="Mesaj" onClick={() => git('sohbet', { id: 'kayip-' + x.id, ad: x.kisi })}><Ikon ad="MessageCircle" size={17} /></button>
+        </div>))}</div>
+    </div>
+  );
+}
+
+function Anket({ id, ad }) {
+  const { veri, s, set } = useApp();
+  return (
+    <div><UstM id={id} ad={ad} />
+      <div className="liste">{veri.anketler.map((a) => { const oy = s.oylar[a.id]; const top = a.secenek.reduce((t, [, n]) => t + n, 0) + (oy != null ? 1 : 0); return (
+        <div key={a.id} className="kart kart-p col">
+          <b style={{ fontSize: 16 }}>{a.soru}</b>
+          {a.secenek.map(([sec, n], i) => { const say2 = n + (oy === i ? 1 : 0); const yuzde = Math.round((say2 / top) * 100); return (
+            <button key={sec} disabled={oy != null} onClick={() => set((o) => ({ oylar: { ...o.oylar, [a.id]: i } }))} style={{ position: 'relative', textAlign: 'left', padding: '11px 12px', borderRadius: 12, border: '1px solid ' + (oy === i ? 'var(--acc)' : 'var(--cizgi2)'), overflow: 'hidden', opacity: 1 }}>
+              {oy != null && <span style={{ position: 'absolute', inset: 0, width: yuzde + '%', background: oy === i ? 'var(--accs)' : 'rgba(255,255,255,.05)' }} />}
+              <span style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', fontWeight: 650 }}>{sec}{oy != null && <b>%{yuzde}</b>}</span>
+            </button>); })}
+          <span className="kucuk mut">{top} oy · her kişi bir kez oy verir</span>
+        </div>); })}</div>
+    </div>
+  );
+}

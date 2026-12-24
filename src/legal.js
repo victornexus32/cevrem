@@ -17,7 +17,7 @@ export const DOCS = {
     title: 'Kullanım koşulları',
     body: (p) => [
       ['h', '1. Çevrem nedir?'],
-      ['p', 'Çevrem, yakınındaki işletmeleri haritada gösteren, işletmelere sanal vitrin sunan ve müşterinin işletmeye sipariş iletmesine aracılık eden bir uygulamadır. Kullanıcılar ayrıca paylaşım, yorum, check-in ve mesaj özelliklerini kullanabilir. Hizmeti sunan:'],
+      ['p', 'Çevrem, Türkiye\'nin 81 ilinin her biri için ayrı bir şehir ekranı sunan bir uygulamadır. Seçtiğin ildeki işletmeleri, kampanyaları, nöbetçi eczaneleri, etkinlikleri, ilanları ve haber başlıklarını gösterir; işletmelere sanal vitrin sunar ve müşterinin işletmeye sipariş iletmesine aracılık eder. Kullanıcılar fotoğraf ve hikâye paylaşabilir, yorum yapabilir, check-in yapabilir ve mesajlaşabilir; video paylaşılamaz. Hizmeti sunan:'],
       ['ul', owner(p)],
       ['h', '2. Kimler kullanabilir?'],
       ['p', 'Hesap açmak için 18 yaşını doldurmuş olman gerekir. 18 yaşından küçük olduğu anlaşılan hesaplar kapatılır. Hesap açmadan haritaya ve vitrinlere bakabilirsin.'],
@@ -115,10 +115,10 @@ export const DOCS = {
     body: (p) => [
       ['p', 'Bu sözleşme, Çevrem\'de vitrin açan işletme ile aşağıdaki hizmet sağlayıcı arasındadır:'], ['ul', owner(p)],
       ['h', '1. Hizmet'], ['p', 'Çevrem işletmeye sanal vitrin, ürün listesi, harita görünürlüğü, sipariş iletimi ve mesajlaşma sunar. Çevrem ürünün satıcısı değildir ve satış bedelini tahsil etmez; ödemeyi müşteriden işletme alır.'],
-      ['h', '2. Ücret'], ['p', 'Siparişten komisyon alınmaz. İlk 3 ay ücretsizdir. Deneme bittiğinde kendiliğinden ücret alınmaz ve ücretli döneme otomatik geçilmez. Vitrin paketinin planlanan bedeli aylık 499 TL, Pro paketin 1.999 TL\'dir; satış başlamadan önce güncel bedel ve koşullar ayrıca onayına sunulur. Paket almazsan vitrin ve sipariş kapanır, temel kaydın haritada kalır.'],
+      ['h', '2. Ücret'], ['p', 'Vitrin açmak, ürün listelemek, kampanya oluşturmak ve sipariş almak ücretsizdir; siparişten komisyon alınmaz. Ücretli hizmetler yalnızca reklam panosu, ana ekran panosu ve öne çıkarmadır. Her biri yalnızca satın alındığı ilde geçerlidir; bedeli ve süresi satın almadan önce gösterilir ve onayına sunulur. Yayına alınmayan reklamın bedeli iade edilir. Hiçbir hizmet kendiliğinden yenilenmez.'],
       ['h', '3. İşletmenin yükümlülükleri'],
       ['ul', ['Gerçek ve güncel ad/unvan, vergi no, adres, telefon ve e-posta bildirmek. Bilgiler belge ya da resmî sistemlerden doğrulanır ve yılda en az bir kez kontrol edilir. Doğrulanmayan işletme yayına alınmaz.', 'Gereken ruhsat, izin ve kayıtlara (vergi, gıda işletmesi, ETBİS gibi) sahip olmak.', 'Fiyatı vergiler dâhil ve doğru yazmak; indirimde mevzuata uymak.', 'Fatura veya fişi düzenlemek, siparişi zamanında teslim etmek, cayma ve iade taleplerini yasal sürede sonuçlandırmak.', 'Müşteri bilgisini yalnızca siparişi yerine getirmek için kullanmak, pazarlama için kullanmamak ve KVKK\'ya uymak.', 'Alkol, tütün, ilaç, silah, bahis, taklit ve satışı yasak diğer ürünleri listelememek. Eczaneler ürün listeleyemez ve sipariş alamaz.']],
-      ['h', '4. Sıralama ve sponsorluk'], ['p', 'Sonuçlar önce sponsorluk durumuna, sonra müşteriye uzaklığa göre sıralanır. Sponsorlu işletmeler "Sponsorlu" etiketiyle açıkça gösterilir ve seçilen yarıçapın dışında da görünebilir. Sıralamayı etkileyen başka bir ücretli unsur yoktur.'],
+      ['h', '4. Sıralama ve reklam'], ['p', 'Sonuçlar önce öne çıkarma satın almış işletmelere, sonra müşteriye uzaklığa ve puana göre sıralanır. Öne çıkan işletmeler ve reklam panoları "Öne çıkan" ya da "Reklam" etiketiyle açıkça gösterilir. Sıralamayı etkileyen başka bir ücretli unsur yoktur.'],
       ['h', '5. Fikrî haklar ve hukuka aykırı içerik'], ['p', 'Hak sahibinin belgeli şikâyetinde ürün en geç 48 saat içinde yayından kaldırılır ve sana bildirilir. Belgeli itirazında haklılığın açıksa ürün 24 saat içinde yeniden yayımlanır. Hukuka aykırı olduğu öğrenilen içerik en geç 48 saat içinde kaldırılır.'],
       ['h', '6. Kısıtlama, askıya alma ve fesih'], ['p', 'Nedenler: yanlış kimlik bilgisi, yasak ürün, siparişleri sürekli yerine getirmeme, topluluk kurallarını ağır veya tekrarlı ihlal, yasal zorunluluk. Acil ve ağır durumlar dışında önce gerekçeli açıklama istenir ve en az 3 iş günü verilir; karar 7 iş günü içinde bildirilir. Sen de sözleşmeyi istediğin an, hesabını silerek ücretsiz sona erdirebilirsin.'],
       ['h', '7. Veriye erişim ve iletişim'], ['p', 'Sözleşme uygulamada Ayarlar > Yasal metinler bölümünde saklanır. Verilerini hesabını silmeden önce indirebilirsin. Başvuruların Bize ulaş formundan alınır ve en geç 15 gün içinde sonuçlandırılır.'],
@@ -131,7 +131,7 @@ export const DOCS = {
       ['h', 'Sipariş nasıl verilir?'],
       ['ul', ['Vitrinden ürün ekle ve "Sepete git"e dokun.', 'Teslimat ve ödeme şeklini seç, ürünleri ve toplam tutarı kontrol et. Hatalıysa geri dönüp düzeltebilirsin.', 'Ön bilgilendirme formunu ve mesafeli satış sözleşmesini oku, onayla.', '"Siparişi onayla" düğmesine bastığında ödeme yükümlülüğü doğar ve sipariş işletmeye iletilir.', 'Siparişin alındığı uygulamada hemen gösterilir. Sözleşmene Siparişlerim bölümünden her zaman ulaşabilirsin.']],
       ['h', 'İptal, cayma ve iade'], ['p', 'İşletme hazırlamaya başlamadan siparişi uygulamadan iptal edebilirsin. Cayma hakkı olan ürünlerde teslimden itibaren 14 gün içinde Sipariş takibi > Cayma, iade veya şikâyet bölümünden talebini gönderebilirsin.'],
-      ['h', 'Sonuçlar nasıl sıralanır?'], ['p', 'Önce "Sponsorlu" etiketli işletmeler, sonra sana en yakın olanlar gösterilir. Sponsorlu etiketi reklamdır.'],
+      ['h', 'Sonuçlar nasıl sıralanır?'], ['p', 'Önce "Öne çıkan" etiketli işletmeler, sonra sana en yakın olanlar gösterilir. "Öne çıkan" ve "Reklam" etiketleri ücretli tanıtımdır.'],
       ['h', 'Uyuşmazlık'], ['p', 'Önce işletmeye, çözülmezse Bize ulaş formundan bize yaz. Tüketici hakem heyetine e-Devlet üzerinden de başvurabilirsin.']
     ]
   }
