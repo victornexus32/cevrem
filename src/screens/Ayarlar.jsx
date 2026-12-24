@@ -6,9 +6,31 @@ import { MODUL } from '../data/moduller.js';
 import { IL } from '../data/iller.js';
 import { sb } from '../supabase.js';
 import { errText } from '../lib.js';
+import { Capacitor } from '@capacitor/core';
+
+async function jsonKaydet(ad, metin) {
+  if (Capacitor.isNativePlatform()) {
+    const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const { uri } = await Filesystem.writeFile({ path: ad, data: metin, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    await Share.share({ title: ad, files: [uri] });
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([metin], { type: 'application/json' })); a.download = ad; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  }
+}
 
 export default function Ayarlar() {
-  const { s, set, git, oturum, cikis, demo, platform } = useApp();
+  const { s, set, git, oturum, cikis, demo, platform, uid, say } = useApp();
+  const verilerimiIndir = async () => {
+    const { data, error } = await sb.rpc('my_data');
+    if (error) return say(errText(error));
+    const al = (p) => p.then((r) => r.data || []);
+    const [ilan, basvuru, kampanya, kan, anket] = await Promise.all([
+      al(sb.from('ilanlar').select('*').eq('author_id', uid)), al(sb.from('basvurular').select('*').eq('user_id', uid)),
+      al(sb.from('kampanya_kullanim').select('*').eq('user_id', uid)), al(sb.from('kan_gonullu').select('*').eq('user_id', uid)), al(sb.from('anket_oylari').select('*').eq('user_id', uid))
+    ]);
+    try { await jsonKaydet('cevrem-verilerim.json', JSON.stringify({ ...(data || {}), ilanlar: ilan, basvurular: basvuru, kampanya_kullanimi: kampanya, kan_bagisi_gonullulugu: kan, anket_oylari: anket }, null, 2)); } catch { /* paylaşım kapatıldı */ }
+  };
   const [iletisim, setIletisim] = useState(false);
   const bild = s.bildirim || {};
   return (
@@ -29,6 +51,7 @@ export default function Ayarlar() {
       <div className="kart" style={{ margin: '0 16px' }}>
         <button className="menu-s" onClick={() => setIletisim(true)}><Ikon ad="MessageCircle" size={18} /><b className="grow">Bize ulaş</b></button>
         {!demo && (oturum ? <button className="menu-s" onClick={cikis}><Ikon ad="LogOut" size={18} /><b className="grow">Çıkış yap</b></button> : <button className="menu-s" onClick={() => git('giris')}><Ikon ad="LogIn" size={18} /><b className="grow">Giriş yap</b></button>)}
+        {!demo && oturum && <button className="menu-s" onClick={verilerimiIndir}><Ikon ad="Download" size={18} /><b className="grow">Verilerimi indir</b></button>}
         <button className="menu-s" onClick={() => git('hesap-sil')}><Ikon ad="Trash2" size={18} color="var(--bad)" /><b className="grow" style={{ color: 'var(--bad)' }}>Hesabımı sil</b></button>
       </div>
       <p className="kucuk mut" style={{ textAlign: 'center', padding: 20 }}>Çevrem {demo ? 'önizleme' : ''} 2.0{platform?.email ? ` · ${platform.email}` : ''}</p>
