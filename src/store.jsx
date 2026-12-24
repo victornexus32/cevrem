@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { App as CapApp } from '@capacitor/app';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { ornekIl } from './data/ornek.js';
 import { MODULLER, PANO_PAKETLERI, PANO_KAPASITE, ONE_CIKARMA_FIYAT, ANA_PANO } from './data/moduller.js';
@@ -34,6 +36,13 @@ export function AppProvider({ children }) {
   const sekme = useCallback((r) => { setYigin([{ r }]); window.scrollTo(0, 0); }, []);
   const geri = useCallback(() => { setYigin((y) => (y.length > 1 ? y.slice(0, -1) : y)); }, []);
   window.__git = git; window.__sekme = sekme;
+  // Android geri tuşu: önce açık sayfayı kapatır, ana ekrandaysa uygulamayı arka plana alır
+  const yiginRef = useRef(yigin); yiginRef.current = yigin;
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const h = CapApp.addListener('backButton', () => { const hv = document.querySelector('.hv .hv-u .ib'); if (hv) { hv.click(); return; } if (document.querySelector('.sheet-bg')) { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return; } if (yiginRef.current.length > 1) setYigin((y) => y.slice(0, -1)); else CapApp.minimizeApp(); });
+    return () => { h.then((x) => x.remove()); };
+  }, []);
 
   // --- oturum (canlı) ---
   const uid = oturum?.user?.id;
