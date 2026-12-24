@@ -20,7 +20,7 @@ export const DOCS = {
       ['p', 'Çevrem, Türkiye\'nin 81 ilinin her biri için ayrı bir şehir ekranı sunan bir uygulamadır. Seçtiğin ildeki işletmeleri, kampanyaları, nöbetçi eczaneleri, etkinlikleri, ilanları ve haber başlıklarını gösterir; işletmelere sanal vitrin sunar ve müşterinin işletmeye sipariş iletmesine aracılık eder. Kullanıcılar fotoğraf ve hikâye paylaşabilir, yorum yapabilir, check-in yapabilir ve mesajlaşabilir; video paylaşılamaz. Hizmeti sunan:'],
       ['ul', owner(p)],
       ['h', '2. Kimler kullanabilir?'],
-      ['p', 'Hesap açmak için 18 yaşını doldurmuş olman gerekir. 18 yaşından küçük olduğu anlaşılan hesaplar kapatılır. Hesap açmadan haritaya ve vitrinlere bakabilirsin.'],
+      ['p', 'Hesap açmak için 18 yaşını doldurmuş olman gerekir. 18 yaşından küçük olduğu anlaşılan hesaplar kapatılır. Hesap açmadan il ekranlarına ve vitrinlere bakabilirsin.'],
       ['h', '3. Satıcı biz değiliz'],
       ['p', 'Ürün ve hizmetleri satan, hazırlayan, teslim eden ve faturasını düzenleyen işletmedir. Satış sözleşmesi seninle işletme arasında kurulur. Çevrem aracı hizmet sağlayıcıdır; mevzuatın aracıya yüklediği sorumluluklar saklıdır. Tüketici olarak kanundan doğan haklarını bu koşullar sınırlamaz.'],
       ['h', '4. İçerik kuralları'],
@@ -46,9 +46,10 @@ export const DOCS = {
       ['ul', [
         'Ad, e-posta, şifrenin geri döndürülemez özeti, hesap türü, 18 yaş beyanı: hesabını açmak ve korumak için (m. 5/2-c, sözleşmenin kurulması ve ifası).',
         'Sipariş içeriği, teslimat adresi, telefon, not: siparişini seçtiğin işletmeye iletmek için (m. 5/2-c). Sipariş kayıtlarının saklanması için (m. 5/2-ç, hukuki yükümlülük).',
-        'Paylaşım, fotoğraf, yorum, hikâye, check-in, beğeni, takip: senin isteğinle yayımlamak için (m. 5/2-c).',
+        'Paylaşım, fotoğraf, yorum, hikâye, ilan, beğeni, takip ve seçtiğin il: senin isteğinle yayımlamak ve sana o ilin ekranını göstermek için (m. 5/2-c).',
+        'İş başvurusunda ad ve telefon, kan bağışı gönüllülüğünde telefon: yalnızca senin isteğinle ilan sahibine ya da kan çağrısını açan kuruma iletmek için (m. 5/2-c).',
+        'Kampanya kullanımı (kupon ve damga): işletmenin kampanyayı uygulayabilmesi için (m. 5/2-c).',
         'Mesajlar: karşı tarafa iletmek ve şikâyet hâlinde incelemek için (m. 5/2-c ve 5/2-f, meşru menfaat).',
-        'Konum: yalnızca telefonundan izin verirsen, uygulama açıkken yakındaki işletmeleri sıralamak için (m. 5/2-c). Müşteri konumunu veritabanına kaydetmeyiz ve arka planda izlemeyiz. İzin vermeden de haritadan yer seçerek kullanabilirsin.',
         'İşletmeler için unvan, vergi no, vergi dairesi, adres, telefon, e-posta, varsa MERSİS ve KEP: satıcıyı doğrulamak ve alıcıya göstermek için (m. 5/2-ç).',
         'Onay kayıtları, şikâyet ve destek başvuruları, IP adresi ile bağlantı kayıtları: güvenlik, ispat ve yasal talepler için (m. 5/2-ç, 5/2-e ve 5/2-f).'
       ]],
@@ -58,7 +59,7 @@ export const DOCS = {
       ['ul', [
         'Sipariş verdiğin işletmeye: ad, sipariş, adres ve telefon.',
         'Barındırma hizmeti sağlayan Supabase\'e: uygulamanın bütün verileri Almanya\'nın Frankfurt kentindeki sunucularda tutulur. Bu bir yurt dışı aktarımdır ve Kanun\'un 9. maddesindeki uygun güvencelere dayanır.',
-        'Harita görüntülerini sağlayan OpenFreeMap\'e ve web sürümünü barındıran GitHub\'a: bağlantı sırasında IP adresin ile baktığın harita bölgesi.',
+        'Web sürümünü barındıran GitHub\'a: bağlantı sırasında IP adresin.',
         'Kanunen yetkili kurumlara: yalnızca usulüne uygun talep hâlinde.'
       ]],
       ['h', 'Ne kadar saklıyoruz?'],
@@ -77,15 +78,15 @@ export const DOCS = {
     body: (p) => [
       ['p', 'Bu politika Çevrem\'in Android, iOS ve web sürümleri için geçerlidir. Ayrıntılı hukuki sebepler KVKK aydınlatma metnindedir.'],
       ['h', 'Topladığımız veriler'],
-      ['ul', ['Hesap: ad, e-posta.', 'Senin paylaştıkların: yazı, fotoğraf, yorum, mesaj, check-in.', 'Sipariş: ürünler, adres, telefon, not.', 'Konum: izin verirsen, yalnızca uygulama açıkken. Müşteri konumu kaydedilmez.', 'Teknik kayıtlar: IP adresi, hata ve güvenlik kayıtları.']],
+      ['ul', ['Hesap: ad, e-posta.', 'Senin paylaştıkların: yazı, fotoğraf, hikâye, yorum, mesaj, ilan.', 'Sipariş: ürünler, adres, telefon, not.', 'Seçtiğin il, başvuru ve kan bağışı için verdiğin telefon, kampanya kullanımın.', 'Teknik kayıtlar: IP adresi, hata ve güvenlik kayıtları.']],
       ['h', 'Yapmadıklarımız'],
-      ['ul', ['Reklam kimliği toplamıyoruz, seni başka uygulama ve sitelerde izlemiyoruz.', 'Verini satmıyoruz.', 'Rehberine, mikrofonuna ve arka plan konumuna erişmiyoruz.', 'Kart bilgisi istemiyoruz.']],
+      ['ul', ['Reklam kimliği toplamıyoruz, seni başka uygulama ve sitelerde izlemiyoruz. Uygulamadaki reklam panoları yerel işletmelerindir, o ili seçen herkese aynı gösterilir ve senin verine göre seçilmez.', 'Verini satmıyoruz.', 'Konumuna, rehberine ve mikrofonuna erişmiyoruz.', 'Kart bilgisi istemiyoruz.']],
       ['h', 'İzinler'],
-      ['ul', ['Konum: yakındaki işletmeleri göstermek ve check-in doğrulamak için.', 'Fotoğraf ve kamera: yalnızca sen fotoğraf eklemek istediğinde.', 'İzinleri telefonunun ayarlarından istediğin an kapatabilirsin.']],
+      ['ul', ['Fotoğraflar: yalnızca sen fotoğraf eklemek istediğinde, seçtiğin fotoğraf.', 'Kamera: yalnızca işletme panelinde müşterinin kampanya kodunu okutmak için.', 'İzinleri telefonunun ayarlarından istediğin an kapatabilirsin.']],
       ['h', 'Paylaşım ve güvenlik'],
       ['p', 'Paylaşımların, yorumların, adın ve profil fotoğrafın herkese açıktır. Mesajları yalnızca sen ve karşı taraf görür; şikâyet edilen mesaj inceleme için yetkili kişiye açılır. Veriler aktarımda şifrelenir, Supabase üzerinde Frankfurt\'ta saklanır. Aldığımız hizmet sağlayıcılar veriyi yalnızca bu hizmet için kullanır.'],
       ['h', 'Cihazında saklananlar'],
-      ['p', 'Çerez kullanmıyoruz. Oturumun, sepetin, seçtiğin yarıçap ve konum gibi uygulamanın çalışması için gerekli tercihler cihazının yerel depolamasında tutulur. İzleme amaçlı kayıt yoktur.'],
+      ['p', 'Çerez kullanmıyoruz. Oturumun, sepetin ve seçtiğin il gibi uygulamanın çalışması için gerekli tercihler cihazının yerel depolamasında tutulur. İzleme amaçlı kayıt yoktur.'],
       ['h', 'Silme ve indirme'],
       ['p', `Uygulamada Ayarlar > Hesabımı sil ya da web üzerinden ${WEB}#/hesap-sil adresinden hesabını silebilirsin. Verilerini Ayarlar > Verilerimi indir ile alabilirsin. Saklama süreleri KVKK aydınlatma metnindedir.`],
       ['h', 'Yaş sınırı'], ['p', 'Hesaplar 18 yaş ve üzeri içindir. 18 yaşından küçüklerden bilerek veri toplamayız; fark edersek hesabı sileriz.'],
@@ -118,7 +119,7 @@ export const DOCS = {
       ['h', '2. Ücret'], ['p', 'Vitrin açmak, ürün listelemek, kampanya oluşturmak ve sipariş almak ücretsizdir; siparişten komisyon alınmaz. Ücretli hizmetler yalnızca reklam panosu, ana ekran panosu ve öne çıkarmadır. Her biri yalnızca satın alındığı ilde geçerlidir; bedeli ve süresi satın almadan önce gösterilir ve onayına sunulur. Yayına alınmayan reklamın bedeli iade edilir. Hiçbir hizmet kendiliğinden yenilenmez.'],
       ['h', '3. İşletmenin yükümlülükleri'],
       ['ul', ['Gerçek ve güncel ad/unvan, vergi no, adres, telefon ve e-posta bildirmek. Bilgiler belge ya da resmî sistemlerden doğrulanır ve yılda en az bir kez kontrol edilir. Doğrulanmayan işletme yayına alınmaz.', 'Gereken ruhsat, izin ve kayıtlara (vergi, gıda işletmesi, ETBİS gibi) sahip olmak.', 'Fiyatı vergiler dâhil ve doğru yazmak; indirimde mevzuata uymak.', 'Fatura veya fişi düzenlemek, siparişi zamanında teslim etmek, cayma ve iade taleplerini yasal sürede sonuçlandırmak.', 'Müşteri bilgisini yalnızca siparişi yerine getirmek için kullanmak, pazarlama için kullanmamak ve KVKK\'ya uymak.', 'Alkol, tütün, ilaç, silah, bahis, taklit ve satışı yasak diğer ürünleri listelememek. Eczaneler ürün listeleyemez ve sipariş alamaz.']],
-      ['h', '4. Sıralama ve reklam'], ['p', 'Sonuçlar önce öne çıkarma satın almış işletmelere, sonra müşteriye uzaklığa ve puana göre sıralanır. Öne çıkan işletmeler ve reklam panoları "Öne çıkan" ya da "Reklam" etiketiyle açıkça gösterilir. Sıralamayı etkileyen başka bir ücretli unsur yoktur.'],
+      ['h', '4. Sıralama ve reklam'], ['p', 'Sonuçlar önce öne çıkarma satın almış işletmelere, sonra seçilen ildeki diğer işletmeler ada göre sıralanır. Öne çıkan işletmeler ve reklam panoları "Öne çıkan" ya da "Reklam" etiketiyle açıkça gösterilir. Sıralamayı etkileyen başka bir ücretli unsur yoktur.'],
       ['h', '5. Fikrî haklar ve hukuka aykırı içerik'], ['p', 'Hak sahibinin belgeli şikâyetinde ürün en geç 48 saat içinde yayından kaldırılır ve sana bildirilir. Belgeli itirazında haklılığın açıksa ürün 24 saat içinde yeniden yayımlanır. Hukuka aykırı olduğu öğrenilen içerik en geç 48 saat içinde kaldırılır.'],
       ['h', '6. Kısıtlama, askıya alma ve fesih'], ['p', 'Nedenler: yanlış kimlik bilgisi, yasak ürün, siparişleri sürekli yerine getirmeme, topluluk kurallarını ağır veya tekrarlı ihlal, yasal zorunluluk. Acil ve ağır durumlar dışında önce gerekçeli açıklama istenir ve en az 3 iş günü verilir; karar 7 iş günü içinde bildirilir. Sen de sözleşmeyi istediğin an, hesabını silerek ücretsiz sona erdirebilirsin.'],
       ['h', '7. Veriye erişim ve iletişim'], ['p', 'Sözleşme uygulamada Ayarlar > Yasal metinler bölümünde saklanır. Verilerini hesabını silmeden önce indirebilirsin. Başvuruların Bize ulaş formundan alınır ve en geç 15 gün içinde sonuçlandırılır.'],
@@ -131,7 +132,7 @@ export const DOCS = {
       ['h', 'Sipariş nasıl verilir?'],
       ['ul', ['Vitrinden ürün ekle ve "Sepete git"e dokun.', 'Teslimat ve ödeme şeklini seç, ürünleri ve toplam tutarı kontrol et. Hatalıysa geri dönüp düzeltebilirsin.', 'Ön bilgilendirme formunu ve mesafeli satış sözleşmesini oku, onayla.', '"Siparişi onayla" düğmesine bastığında ödeme yükümlülüğü doğar ve sipariş işletmeye iletilir.', 'Siparişin alındığı uygulamada hemen gösterilir. Sözleşmene Siparişlerim bölümünden her zaman ulaşabilirsin.']],
       ['h', 'İptal, cayma ve iade'], ['p', 'İşletme hazırlamaya başlamadan siparişi uygulamadan iptal edebilirsin. Cayma hakkı olan ürünlerde teslimden itibaren 14 gün içinde Sipariş takibi > Cayma, iade veya şikâyet bölümünden talebini gönderebilirsin.'],
-      ['h', 'Sonuçlar nasıl sıralanır?'], ['p', 'Önce "Öne çıkan" etiketli işletmeler, sonra sana en yakın olanlar gösterilir. "Öne çıkan" ve "Reklam" etiketleri ücretli tanıtımdır.'],
+      ['h', 'Sonuçlar nasıl sıralanır?'], ['p', 'Önce "Öne çıkan" etiketli işletmeler, sonra seçtiğin ildeki diğer işletmeler ada göre gösterilir. "Öne çıkan" ve "Reklam" etiketleri ücretli tanıtımdır.'],
       ['h', 'Uyuşmazlık'], ['p', 'Önce işletmeye, çözülmezse Bize ulaş formundan bize yaz. Tüketici hakem heyetine e-Devlet üzerinden de başvurabilirsin.']
     ]
   }
