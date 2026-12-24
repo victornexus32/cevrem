@@ -6,12 +6,15 @@ import { MODUL, PANO_PAKETLERI, PANO_KAPASITE, ANA_PANO } from '../data/moduller
 import { ILLER, IL, TR_OUTLINE } from '../data/iller.js';
 import { ornekIl, para, tarihYaz } from '../data/ornek.js';
 import { panoDoluluk, DurumRozet, yerel } from './Panel.jsx';
+import { YonetimCanli } from './YonetimCanli.jsx';
 
 // Önizleme için illerin reklam doluluğu (gerçekte satışlardan hesaplanır)
 function ornekDoluluk(kod) { const n = (Number(kod) * 37) % 10; return n < 5 ? 'musait' : n < 8 ? 'rezerve' : 'dolu'; }
 const RENK = { musait: '#2ee59d', rezerve: '#ffc94d', dolu: '#ff5c7a' };
 
-export default function Yonetim() {
+export default function Yonetim() { return useApp().demo ? <YonetimDemo /> : <YonetimCanli />; }
+
+function YonetimDemo() {
   const { s } = useApp();
   const [il, setIl] = useState(s.il);
   const [t, setT] = useState('genel');

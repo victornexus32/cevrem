@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../store.jsx';
-import { Ikon, Ust, Bolum, Rozet, Puan, Ornek, Ara, Avatar } from '../ui.jsx';
+import { Ikon, Ust, Bolum, Rozet, Puan, Ornek, Ara, Avatar, Bos } from '../ui.jsx';
 import { Art, Pic } from '../art.jsx';
 import { MODUL, ANASAYFA_KISAYOL } from '../data/moduller.js';
 import { IL, ilde } from '../data/iller.js';
@@ -12,8 +12,8 @@ export function aktifPanolar(s) {
 }
 
 export function hikayeListesi(s, veri, kullanici, isletme) {
-  const benim = (s.hikayeler || []).filter((h) => h.il === s.il && Date.now() - h.t < 864e5).map((h) => ({ ...h, kim: kullanici('ben') }));
-  const diger = veri.hikayeler.map((h) => ({ ...h, kim: h.uid ? kullanici(h.uid) : { ad: isletme(h.bid)?.ad, renk: '#ff8a3d', isletme: h.bid } }));
+  const benim = (s.hikayeler || []).filter((h) => h.il === s.il && Date.now() - h.t < 864e5).map((h) => ({ ...h, benim: true, kim: kullanici('ben') }));
+  const diger = veri.hikayeler.map((h) => ({ ...h, benim: !!s.benId && h.uid === s.benId, kim: h.bid ? { ad: isletme(h.bid)?.ad || 'İşletme', renk: '#ff8a3d', isletme: h.bid } : kullanici(h.uid) || { ad: 'Kullanıcı' } }));
   return [...benim, ...diger];
 }
 
@@ -24,9 +24,9 @@ export default function Ana() {
   const kisayol = acik.slice(0, ANASAYFA_KISAYOL);
   const hik = hikayeListesi(s, veri, kullanici, isletme);
   const [q, setQ] = useState('');
-  const benimHik = hik.filter((h) => h.kim?.id === 'ben');
+  const benimHik = hik.filter((h) => h.benim);
   const afisler = [
-    ...aktifPanolar(s).map((p) => ({ id: p.id, pano: true, bid: p.bid, art: isletme(p.bid)?.art || 'dukkan', foto: p.foto, baslik: p.baslik, alt: isletme(p.bid)?.ad })),
+    ...(veri.canli ? [] : aktifPanolar(s).map((p) => ({ id: p.id, pano: true, bid: p.bid, art: isletme(p.bid)?.art || 'dukkan', foto: p.foto, baslik: p.baslik, alt: isletme(p.bid)?.ad }))),
     ...veri.afisler
   ];
   const sofra = veri.isletmeler.filter((b) => b.tur === 'sofra');
@@ -46,7 +46,7 @@ export default function Ana() {
             <span style={{ position: 'absolute', right: -2, bottom: -2, width: 22, height: 22, borderRadius: 11, background: 'var(--acc)', display: 'grid', placeItems: 'center', border: '2px solid var(--bg)' }}><Ikon ad="Plus" size={13} sw={3} color="#fff" /></span>
           </span><span>Hikâyen</span>
         </button>
-        {hik.filter((h) => h.kim?.id !== 'ben').map((h, i, arr) => (
+        {hik.filter((h) => !h.benim).map((h, i, arr) => (
           <button key={h.id} className="hik" onClick={() => window.__hikaye({ liste: arr, i })}>
             <span className={'hik-h' + (s.okundu[h.id] ? ' gor' : '')}><span className="hik-i"><Pic src={h.foto} art={h.art} /></span></span>
             <span>{h.kim?.ad?.split(' ')[0]}</span>
@@ -66,34 +66,35 @@ export default function Ana() {
       </div>
 
       <AnaPano />
-      <Karusel afisler={afisler} />
+      {afisler.length > 0 && <Karusel afisler={afisler} />}
 
-      <Bolum baslik="Bu gece nöbetçi eczaneler" onTum={() => git('modul', { id: 'eczane' })}>
+      {veri.eczaneler.length > 0 && <Bolum baslik="Bu gece nöbetçi eczaneler" onTum={() => git('modul', { id: 'eczane' })}>
         <div className="liste">{veri.eczaneler.slice(0, 2).map((e) => (
           <div key={e.id} className="satir"><span className="yuv" style={{ background: 'rgba(46,229,157,.12)', color: 'var(--ok)' }}><Ikon ad="Cross" size={20} /></span>
-            <div className="grow"><b>{e.ad}</b><div className="m">{e.ilce} · {e.mesafe} km</div></div>
+            <div className="grow"><b>{e.ad}</b><div className="m">{e.ilce}{e.mesafe ? ` · ${e.mesafe} km` : ''}</div></div>
             <a className="ib" href={'tel:' + e.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={17} /></a></div>))}
         </div>
-      </Bolum>
+      </Bolum>}
 
-      <Bolum baslik="Öne çıkan kampanyalar" onTum={() => git('modul', { id: 'kampanya' })}>
+      {veri.kampanyalar.length > 0 && <Bolum baslik="Öne çıkan kampanyalar" onTum={() => git('modul', { id: 'kampanya' })}>
         <div className="hs">{veri.kampanyalar.slice(0, 6).map((k) => <KampanyaKart key={k.id} k={k} genis />)}</div>
-      </Bolum>
+      </Bolum>}
 
-      <Bolum baslik="Sofra'da bugün" onTum={() => git('modul', { id: 'sofra' })}>
-        <div className="hs">{sofra.map((b) => <VitrinKart key={b.id} b={b} />)}</div>
-      </Bolum>
+      {sofra.length > 0 && <Bolum baslik="Sofra'da bugün" onTum={() => git('modul', { id: 'sofra' })}>
+        <div className="hs">{sofra.slice(0, 10).map((b) => <VitrinKart key={b.id} b={b} />)}</div>
+      </Bolum>}
 
-      <Bolum baslik="Bu hafta etkinlikler" onTum={() => git('modul', { id: 'etkinlik' })}>
+      {veri.etkinlikler.length > 0 && <Bolum baslik="Bu hafta etkinlikler" onTum={() => git('modul', { id: 'etkinlik' })}>
         <div className="liste">{veri.etkinlikler.slice(0, 3).map((e) => <EtkinlikSatir key={e.id} e={e} />)}</div>
-      </Bolum>
+      </Bolum>}
 
       <Bolum baslik="Komşulardan" onTum={() => git('kesfet')}>
         <div className="kucukgrid" style={{ padding: '0 16px', gap: 4 }}>
           {[...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar].slice(0, 6).map((p) => <button key={p.id} style={{ borderRadius: 12 }} onClick={() => git('post', { id: p.id })}><Pic src={p.foto} art={p.art} /></button>)}
         </div>
       </Bolum>
-      <p className="kucuk mut" style={{ textAlign: 'center', padding: '22px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>
+      {!veri.canli && <p className="kucuk mut" style={{ textAlign: 'center', padding: '22px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>}
+      {veri.canli && !veri.isletmeler.length && <div className="kart kart-p" style={{ margin: '22px 16px 0' }}><b>{il.ad} ekranı yeni açıldı</b><p className="kucuk mut" style={{ marginTop: 4 }}>İşletmeni ücretsiz ekle ya da ilk fotoğrafı sen paylaş.</p><div className="row" style={{ marginTop: 10, gap: 8 }}><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button><button className="btn ikinci kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button></div></div>}
     </div>
   );
 }
@@ -101,7 +102,7 @@ export default function Ana() {
 // İlin tek büyük ana ekran reklamı (haftalık)
 function AnaPano() {
   const { s, veri, git, isletme } = useApp();
-  const satilan = (s.panolar[s.il] || []).find((p) => p.ana && p.durum === 'yayinda' && Date.now() < new Date(p.baslangic).getTime() + 7 * 864e5);
+  const satilan = !veri.canli && (s.panolar[s.il] || []).find((p) => p.ana && p.durum === 'yayinda' && Date.now() < new Date(p.baslangic).getTime() + 7 * 864e5);
   const p = satilan ? { ...satilan, art: isletme(satilan.bid)?.art, alt: isletme(satilan.bid)?.ad } : veri.anaPano;
   if (!p) return null;
   return (
@@ -155,7 +156,7 @@ export function KampanyaKart({ k, genis }) {
   const b = isletme(k.bid);
   return (
     <button className="kk" style={genis ? { width: 168 } : null} onClick={() => git('kampanya', { id: k.id })}>
-      <Art kind={k.art} />
+      <Pic src={k.foto} art={k.art} />
       <div className="ets"><Rozet renk={k.tip === 'damga' ? '#c77dff' : '#ff5c7a'}><Ikon ad={k.tip === 'damga' ? 'Stamp' : 'Ticket'} size={11} />{k.tip === 'damga' ? 'Damga' : 'Kupon'}</Rozet>{s.kuponlar[k.id] && <Rozet renk="var(--ok)">Kullanıldı</Rozet>}</div>
       <div className="kk-m"><small>{b?.ad}</small><b>{k.tip === 'damga' ? `${k.damga}+1` : `%${k.oran}`}</b><small>Son gün: {tarihYaz(k.son)}</small></div>
     </button>
@@ -166,8 +167,8 @@ export function VitrinKart({ b }) {
   const { git } = useApp();
   return (
     <button className="vk" onClick={() => git('isletme', { id: b.id })}>
-      <div className="vk-g"><Art kind={b.art} /><div className="ets">{b.sponsor ? <Rozet renk="var(--sari)"><Ikon ad="TrendingUp" size={11} />Öne çıkan</Rozet> : <span />}<Rozet renk="#fff"><Puan p={b.puan} /></Rozet></div></div>
-      <div className="vk-m"><b>{b.ad}</b><span className="kucuk mut">{b.kategori}<span className="ayrac" />{b.mesafe} km{b.sure && <><span className="ayrac" />{b.sure}</>}</span></div>
+      <div className="vk-g"><Pic src={b.foto} art={b.art} /><div className="ets">{b.sponsor ? <Rozet renk="var(--sari)"><Ikon ad="TrendingUp" size={11} />Öne çıkan</Rozet> : <span />}{b.puan && <Rozet renk="#fff"><Puan p={b.puan} /></Rozet>}</div></div>
+      <div className="vk-m"><b>{b.ad}</b><span className="kucuk mut">{b.kategori}{b.mesafe && <><span className="ayrac" />{b.mesafe} km</>}{b.sure && <><span className="ayrac" />{b.sure}</>}{b.ilce && !b.mesafe && <><span className="ayrac" />{b.ilce}</>}</span></div>
     </button>
   );
 }
@@ -177,7 +178,7 @@ export function EtkinlikSatir({ e }) {
   const d = new Date(e.tarih);
   return (
     <button className="satir" onClick={() => git('detay', { tur: 'etkinlik', id: e.id })}>
-      <div className="satir-g" style={{ position: 'relative' }}><Art kind={e.art} /><span style={{ position: 'absolute', left: 6, top: 6, background: 'rgba(0,0,0,.65)', borderRadius: 9, padding: '3px 7px', textAlign: 'center', lineHeight: 1.05 }}><b style={{ fontSize: 15 }}>{d.getDate()}</b><small style={{ fontSize: 9.5, display: 'block' }}>{d.toLocaleDateString('tr-TR', { month: 'short' })}</small></span></div>
+      <div className="satir-g" style={{ position: 'relative' }}><Pic src={e.foto} art={e.art} /><span style={{ position: 'absolute', left: 6, top: 6, background: 'rgba(0,0,0,.65)', borderRadius: 9, padding: '3px 7px', textAlign: 'center', lineHeight: 1.05 }}><b style={{ fontSize: 15 }}>{d.getDate()}</b><small style={{ fontSize: 9.5, display: 'block' }}>{d.toLocaleDateString('tr-TR', { month: 'short' })}</small></span></div>
       <div className="grow"><span className="kucuk" style={{ color: MODUL.etkinlik.renk, fontWeight: 800 }}>{e.tur}</span><b>{e.ad}</b><div className="m">{e.yer} · {e.saat}</div></div>
       <span className="kucuk" style={{ fontWeight: 800 }}>{e.fiyat ? para(e.fiyat) : 'Ücretsiz'}</span>
     </button>
@@ -247,6 +248,7 @@ export function Arama({ q: ilk = '' }) {
 
 export function Bildirimler() {
   const { veri, git } = useApp();
+  if (veri.canli) return <div><Ust baslik="Bildirimler" /><Bos ikon="Bell" baslik="Henüz bildirim yok" metin="Takip ettiğin işletmelerin kampanyaları, kan çağrıları ve yaklaşan etkinlikler burada görünür." /></div>;
   const l = [
     ['TicketPercent', '#ff5c7a', `${veri.isletmeler[4].ad} yeni bir kupon yayınladı`, 'kampanya', veri.kampanyalar[2]?.id, 12],
     ['Droplet', '#ff4d4d', `${veri.kan[1].grup} kan çağrısı: ${veri.kan[1].hastane}`, 'kan', null, 45],

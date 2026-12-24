@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { sb } from '../supabase.js';
+import { PanelCanli } from './PanelCanli.jsx';
 import { useApp } from '../store.jsx';
 import { Ikon, Ust, Rozet, Sheet, Bos, Ornek } from '../ui.jsx';
 import { Art, Pic } from '../art.jsx';
@@ -15,7 +17,9 @@ export function panoDoluluk(s, il, gun) {
   return (s.panolar[il] || []).filter((p) => !p.ana && p.durum !== 'red' && new Date(p.baslangic) <= g0 && g0 < new Date(new Date(p.baslangic).getTime() + p.gun * 864e5)).length;
 }
 
-export default function Panel() {
+export default function Panel(p) { return useApp().demo ? <PanelDemo {...p} /> : <PanelCanli {...p} />; }
+
+function PanelDemo() {
   const { s, veri, git } = useApp();
   const [bid, setBid] = useState(veri.isletmeler[0].id);
   const [t, setT] = useState('ozet');
@@ -102,8 +106,9 @@ function KampanyaOlustur({ b }) {
   </div>);
 }
 
-function ReklamVer({ b }) {
-  const { s, set, paketler, kapasite, oneFiyat, anaPano, say } = useApp();
+export function ReklamVer({ b }) {
+  const { s, paketler, kapasite, oneFiyat, anaPano, say, islem, demo } = useApp();
+  const [canliDolu, setCanliDolu] = useState(false);
   const [tur, setTur] = useState('pano'); const [gun, setGun] = useState(3);
   const yarin = new Date(); yarin.setDate(yarin.getDate() + 1);
   const [bas, setBas] = useState(yerel(yarin));
@@ -111,13 +116,14 @@ function ReklamVer({ b }) {
   const paket = paketler.find((p) => p.gun === gun);
   const benim = (s.panolar[s.il] || []).filter((p) => p.bid === b.id);
   const gunler = Array.from({ length: tur === 'ana' ? 7 : gun }, (_, i) => { const d = new Date(bas); d.setDate(d.getDate() + i); return d; });
-  const dolu = tur === 'ana' ? (s.panolar[s.il] || []).some((p) => p.ana && p.durum !== 'red' && Math.abs(new Date(p.baslangic) - new Date(bas)) < 7 * 864e5) : gunler.some((d) => panoDoluluk(s, s.il, d) >= kapasite);
+  useEffect(() => { if (demo || tur === 'one') return; sb.rpc('pano_doluluk', { p_il: s.il, p_bas: bas, p_gun: tur === 'ana' ? 7 : gun, p_ana: tur === 'ana' }).then(({ data }) => setCanliDolu((data || []).some((x) => x.dolu >= x.kapasite))); }, [tur, gun, bas]); // eslint-disable-line
+  const dolu = !demo ? canliDolu : tur === 'ana' ? (s.panolar[s.il] || []).some((p) => p.ana && p.durum !== 'red' && Math.abs(new Date(p.baslangic) - new Date(bas)) < 7 * 864e5) : gunler.some((d) => panoDoluluk(s, s.il, d) >= kapasite);
   const tutar = tur === 'ana' ? anaPano.fiyat : paket.fiyat;
-  const al = () => {
-    if (!baslik.trim()) { say('Reklam başlığı gerekli'); return; }
-    const p = { id: 'P' + Date.now().toString(36).toUpperCase(), bid: b.id, baslik, foto, baslangic: bas, gun: tur === 'ana' ? 7 : gun, ana: tur === 'ana', tutar, durum: 'onay', t: Date.now() };
-    set((o) => ({ panolar: { ...o.panolar, [o.il]: [...(o.panolar[o.il] || []), p] } }));
-    say('Talebin alındı. Yönetim onaylayınca yayına girer.'); setBaslik(''); setFoto(null);
+  const al = async () => {
+    if (baslik.trim().length < 3) { say('Reklam yazısı gerekli'); return; }
+    if (b.durum && b.durum !== 'onayli') { say('Reklam vermek için işletmenin onaylanması gerekiyor'); return; }
+    const ok = await islem.panoTalep({ bid: b.id, baslik: baslik.trim(), foto, baslangic: bas, gun: tur === 'ana' ? 7 : gun, ana: tur === 'ana', tutar });
+    if (ok) { say(demo ? 'Talebin alındı. Yönetim onaylayınca yayına girer.' : 'Talebin alındı. Ödeme için Çevrem seninle iletişime geçecek.'); setBaslik(''); setFoto(null); }
   };
   return (<div>
     <div className="uyari" style={{ marginBottom: 12 }}>Reklamlar yalnızca <b>{IL[s.il].ad}</b> ekranında görünür. Her il ayrı satılır.</div>
@@ -135,14 +141,14 @@ function ReklamVer({ b }) {
         <label>Reklam yazısı<input value={baslik} maxLength={60} onChange={(e) => setBaslik(e.target.value)} placeholder="Ör. Hafta sonu tüm pizzalarda %20" /></label>
         <label className="foto-sec" style={{ aspectRatio: tur === 'ana' ? '4/3.4' : '16/8' }}>{foto ? <img src={foto} alt="" /> : <span className="col" style={{ alignItems: 'center' }}><Ikon ad="ImagePlus" size={28} />Reklam görseli</span>}<input type="file" accept="image/*" onChange={async (e) => e.target.files[0] && setFoto(await fotoKucult(e.target.files[0], 1280))} /></label>
         <div className="kart kart-p row"><div className="grow"><b>{para(tutar)}</b><div className="kucuk mut">{tur === 'ana' ? '7 gün' : `${gun} gün`} · {tarihYaz(bas)} başlangıç</div></div>{dolu ? <Rozet renk="var(--bad)">Dolu</Rozet> : <Rozet renk="var(--ok)">Müsait</Rozet>}</div>
-        <p className="kucuk mut">Ödeme kartla alınır ve yayın onaylanmazsa iade edilir. Önizlemede ödeme alınmaz.</p>
+        <p className="kucuk mut">{demo ? 'Önizlemede ödeme alınmaz.' : 'Talebin seçtiğin günleri ayırır. Ödeme için Çevrem seninle iletişime geçer; ödeme alınmadan ve onaylanmadan reklam yayına girmez. Yayınlanmayan reklamın bedeli iade edilir.'}</p>
         <button className="btn tam" disabled={dolu} onClick={al}>{dolu ? 'Bu tarihler dolu' : 'Talep gönder · ' + para(tutar)}</button>
       </div>)}
     {benim.length > 0 && <><div className="bolge-b">Reklamlarım</div><div className="liste">{benim.map((p) => (
       <div key={p.id} className="satir"><div className="satir-g" style={{ width: 54, height: 54 }}><Pic src={p.foto} art={b.art} /></div><div className="grow"><b>{p.baslik}</b><div className="m">{p.ana ? 'Ana ekran panosu' : 'Reklam panosu'} · {tarihYaz(p.baslangic)} · {p.gun} gün</div></div><DurumRozet d={p.durum} /></div>))}</div></>}
   </div>);
 }
-export const DurumRozet = ({ d }) => <Rozet renk={{ onay: '#ffc94d', yayinda: 'var(--ok)', red: 'var(--bad)' }[d]}>{{ onay: 'Onay bekliyor', yayinda: 'Yayında', red: 'Reddedildi' }[d]}</Rozet>;
+export const DurumRozet = ({ d }) => <Rozet renk={{ odeme: '#5ec2ff', onay: '#ffc94d', yayinda: 'var(--ok)', red: 'var(--bad)', iptal: 'var(--mut)' }[d]}>{{ odeme: 'Ödeme bekliyor', onay: 'Onay bekliyor', yayinda: 'Yayında', red: 'Reddedildi', iptal: 'İptal' }[d]}</Rozet>;
 
 function VitrinAyar({ b }) {
   const { say } = useApp();

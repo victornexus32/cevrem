@@ -71,7 +71,8 @@ export function Ciplar({ liste, deger, setDeger }) {
 }
 
 export function Puan({ p, n }) {
+  if (!p) return null;
   return <span className="puan"><Ikon ad="Star" size={13} color="#ffc94d" style={{ fill: '#ffc94d' }} /> {p}{n != null && <i> ({n})</i>}</span>;
 }
 
-export const Ornek = ({ children = 'Örnek içerik' }) => <span className="ornek">{children}</span>;
+export const Ornek = ({ children = 'Örnek içerik' }) => (useApp().demo ? <span className="ornek">{children}</span> : null);

@@ -5,7 +5,7 @@ import { Art } from '../art.jsx';
 import { ILLER, IL, BOLGELER } from '../data/iller.js';
 
 export function Karsilama() {
-  const { git } = useApp();
+  const { git, demo, oturum } = useApp();
   return (
     <div className="karsilama">
       <div className="bg"><Art kind="liman" /></div>
@@ -18,6 +18,7 @@ export function Karsilama() {
         </div>
         <button className="btn tam" onClick={() => git('ilsec')}>İlini seç <Ikon ad="ArrowRight" size={18} /></button>
         <p className="kucuk mut" style={{ textAlign: 'center' }}>İstediğin zaman başka bir ile geçebilirsin.</p>
+        {!demo && !oturum && <button className="kucuk" style={{ color: 'var(--acc)', fontWeight: 700 }} onClick={() => git('giris')}>Hesabın var mı? Giriş yap</button>}
       </div>
     </div>
   );

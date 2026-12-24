@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import qrcode from 'qrcode-generator';
 import { useApp } from '../store.jsx';
 import { Ikon, Ust, Rozet, Bos } from '../ui.jsx';
-import { Art } from '../art.jsx';
+import { Art, Pic } from '../art.jsx';
 import { tarihYaz } from '../data/ornek.js';
 
 function QR({ veri }) {
@@ -13,24 +13,24 @@ function QR({ veri }) {
 }
 
 export function KampanyaDetay({ id }) {
-  const { veri, s, set, isletme, git, say } = useApp();
+  const { veri, s, set, isletme, git, say, islem, demo, oturum } = useApp();
+  const [kod, setKod] = useState(null);
   const k = veri.kampanyalar.find((x) => x.id === id);
   const [sn, setSn] = useState(30);
   useEffect(() => { const t = setInterval(() => setSn((x) => (x <= 1 ? 30 : x - 1)), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (sn === 30 && k) islem.qrKod(k).then(setKod); }, [sn, k?.id, oturum]); // eslint-disable-line
   if (!k) return <div><Ust baslik="Kampanya" /><Bos baslik="Kampanya bulunamadı" /></div>;
-  const b = isletme(k.bid);
+  const b = isletme(k.bid) || {};
   const n = s.damga[k.id] || 0;
-  const dilim = Math.floor(Date.now() / 30000);
-  const kod = `CVRM-${k.id}-${dilim}`;
   const damgala = () => { set((o) => ({ damga: { ...o.damga, [k.id]: (o.damga[k.id] || 0) >= k.damga ? 0 : (o.damga[k.id] || 0) + 1 } })); say(n + 1 >= k.damga ? 'Kart doldu, bir sonraki bedava!' : 'Damga eklendi'); };
   return (
     <div>
-      <div className="kapak" style={{ height: 210 }}><Art kind={k.art} /></div>
+      <div className="kapak" style={{ height: 210 }}><Pic src={k.foto} art={k.art} /></div>
       <Ust seffaf />
       <div className="ism" style={{ marginTop: -40 }}>
         <Rozet renk={k.tip === 'damga' ? '#c77dff' : '#ff5c7a'}>{k.tip === 'damga' ? 'Dijital damga kartı' : 'QR kupon'}</Rozet>
         <h1 style={{ fontSize: 28, marginTop: 8, letterSpacing: '-.02em' }}>{k.baslik}</h1>
-        <button className="kucuk mut" onClick={() => git('isletme', { id: b.id })}>{b.ad} · Son gün {tarihYaz(k.son)} <Ikon ad="ChevronRight" size={13} /></button>
+        <button className="kucuk mut" onClick={() => git('isletme', { id: b.id })}>{b?.ad} · Son gün {tarihYaz(k.son)} <Ikon ad="ChevronRight" size={13} /></button>
       </div>
       <div className="pad col" style={{ gap: 16, paddingTop: 18 }}>
         {k.tip === 'damga' && <div className="kart kart-p">
@@ -40,11 +40,11 @@ export function KampanyaDetay({ id }) {
         </div>}
         <div className="kart kart-p" style={{ textAlign: 'center' }}>
           <b>Kasada okut</b><p className="kucuk mut" style={{ margin: '4px 0 14px' }}>Kod her 30 saniyede yenilenir, ekran görüntüsüyle kullanılamaz.</p>
-          <QR veri={kod} />
+          {kod ? <QR veri={kod} /> : <button className="btn" onClick={() => git('giris')}>Kodu görmek için giriş yap</button>}
           <div className="sayac" style={{ maxWidth: 220, margin: '12px auto 0' }}><b style={{ width: (sn / 30) * 100 + '%' }} /></div>
           <div className="kucuk mut" style={{ marginTop: 6 }}>{sn} sn</div>
         </div>
-        {k.tip === 'damga' ? <button className="btn ikinci" onClick={damgala}>Önizleme: kasada okutulmuş gibi damga ekle</button>
+        {!demo ? null : k.tip === 'damga' ? <button className="btn ikinci" onClick={damgala}>Önizleme: kasada okutulmuş gibi damga ekle</button>
           : <button className="btn ikinci" disabled={!!s.kuponlar[k.id]} onClick={() => { set((o) => ({ kuponlar: { ...o.kuponlar, [k.id]: Date.now() } })); say('Kupon kullanıldı'); }}>{s.kuponlar[k.id] ? 'Bu kuponu kullandın' : 'Önizleme: kasada okutulmuş gibi kullan'}</button>}
         <p className="kucuk mut">Her kişi kuponu bir kez kullanabilir. İndirimi işletme verir; Çevrem ücret almaz.</p>
       </div>

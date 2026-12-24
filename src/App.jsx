@@ -11,17 +11,26 @@ import { Detay } from './screens/Detay.jsx';
 import Panel from './screens/Panel.jsx';
 import Yonetim from './screens/Yonetim.jsx';
 import Ayarlar, { Yasal } from './screens/Ayarlar.jsx';
+import { Giris, YeniSifre, OnayKapisi, HesapSil } from './screens/Giris.jsx';
 
 export default function App() {
-  const { s, ekran, toast, sekme } = useApp();
+  const { s, ekran, toast, hazir, oturum, durum, veri } = useApp();
   const [hikaye, setHikaye] = useState(null);
   useEffect(() => { window.__hikaye = setHikaye; }, []);
 
-  if (!s.il) return (<div className="uyg barsiz">{ekran.r === 'ilsec' ? <IlSec ilk /> : <Karsilama />}{toast && <div className="toast" role="status">{toast}</div>}</div>);
+  const t = toast && <div className="toast" role="status">{toast}</div>;
+  if (!hazir) return <div className="uyg barsiz" style={{ display: 'grid', placeItems: 'center' }}><span className="logo" style={{ fontSize: 28 }}>Çevre<i>m</i></span></div>;
+  const r = ekran.r.startsWith('yasal:') ? 'yasal' : ekran.r;
+  const acikSayfa = { yasal: <Yasal id={ekran.id || ekran.r.split(':')[1]} />, 'hesap-sil': <HesapSil />, giris: <Giris />, 'yeni-sifre': <YeniSifre /> }[r];
+  if (acikSayfa && (!s.il || ['yasal', 'hesap-sil', 'yeni-sifre'].includes(r))) return <div className="uyg barsiz">{acikSayfa}{t}</div>;
+  if (oturum && durum?.suspended) return <div className="uyg barsiz"><div className="pad col" style={{ paddingTop: 80 }}><h1>Hesabın askıya alındı</h1><p>Topluluk kurallarına aykırı içerik nedeniyle hesabın kapatıldı. Ayarlar'daki Bize ulaş ile itiraz edebilirsin.</p></div><HesapSil /></div>;
+  if (oturum && durum && !durum.ok) return <div className="uyg barsiz"><OnayKapisi />{t}</div>;
+  if (!s.il) return (<div className="uyg barsiz">{r === 'ilsec' ? <IlSec ilk /> : r === 'giris' ? <Giris /> : <Karsilama />}{t}</div>);
+  if (!veri) return <div className="uyg barsiz" style={{ display: 'grid', placeItems: 'center' }}><span className="mut">Yükleniyor…</span></div>;
 
-  const r = ekran.r;
   let el, bar = true;
   switch (r) {
+    case 'giris': el = <Giris />; bar = false; break;
     case 'ana': el = <Ana />; break;
     case 'ilsec': el = <IlSec />; bar = false; break;
     case 'tum': el = <TumModuller />; break;
@@ -51,7 +60,7 @@ export default function App() {
       {el}
       {bar && <Sekmeler aktif={r} />}
       {hikaye && <HikayeGor {...hikaye} kapat={() => setHikaye(null)} />}
-      {toast && <div className="toast" role="status">{toast}</div>}
+      {t}
     </div>
   );
 }
