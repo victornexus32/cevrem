@@ -27,7 +27,6 @@ export default function Ana() {
   const hik = hikayeListesi(s, veri, kullanici, isletme);
   const [q, setQ] = useState('');
   const benimHik = hik.filter((h) => h.benim);
-  const sofra = veri.isletmeler.filter((b) => b.tur === 'sofra');
   return (
     <div>
       <div className="ana-ust">
@@ -66,28 +65,7 @@ export default function Ana() {
 
       <BuyukPano />
       <TakipAkisi />
-      {veri.eczaneler.length > 0 && <Bolum baslik="Bu gece nöbetçi eczaneler" onTum={() => git('modul', { id: 'eczane' })}>
-        <div className="liste">{veri.eczaneler.slice(0, 2).map((e) => (
-          <div key={e.id} className="satir"><span className="yuv" style={{ background: 'rgba(46,229,157,.12)', color: 'var(--ok)' }}><Ikon ad="Cross" size={20} /></span>
-            <div className="grow"><b>{e.ad}</b><div className="m">{e.ilce}{e.mesafe ? ` · ${e.mesafe} km` : ''}</div></div>
-            <a className="ib" href={'tel:' + e.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={17} /></a></div>))}
-        </div>
-      </Bolum>}
-
-      {veri.kampanyalar.length > 0 && <Bolum baslik="Öne çıkan kampanyalar" onTum={() => git('modul', { id: 'kampanya' })}>
-        <div className="hs">{veri.kampanyalar.slice(0, 6).map((k) => <KampanyaKart key={k.id} k={k} genis />)}</div>
-      </Bolum>}
-
-      {sofra.length > 0 && <Bolum baslik="Sofra'da bugün" onTum={() => git('modul', { id: 'sofra' })}>
-        <div className="hs">{sofra.slice(0, 10).map((b) => <VitrinKart key={b.id} b={b} />)}</div>
-      </Bolum>}
-
-      {veri.etkinlikler.length > 0 && <Bolum baslik="Bu hafta etkinlikler" onTum={() => git('modul', { id: 'etkinlik' })}>
-        <div className="liste">{veri.etkinlikler.slice(0, 3).map((e) => <EtkinlikSatir key={e.id} e={e} />)}</div>
-      </Bolum>}
-
       {!veri.canli && <p className="kucuk mut" style={{ textAlign: 'center', padding: '24px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>}
-      {veri.canli && !veri.isletmeler.length && <div className="kart kart-p" style={{ margin: '24px 16px 0' }}><b>{il.ad} ekranı yeni açıldı</b><p className="kucuk mut" style={{ marginTop: 4 }}>İşletmeni ücretsiz ekle ya da ilk fotoğrafı sen paylaş.</p><div className="row" style={{ marginTop: 8, gap: 8 }}><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button><button className="btn ikinci kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button></div></div>}
     </div>
   );
 }
@@ -95,7 +73,7 @@ export default function Ana() {
 // Ana sayfa akışı: yalnızca takip ettiğin kişilerin ve senin paylaşımların, en yeni üstte.
 function TakipAkisi() {
   const { s, veri, git, kullanici, islem } = useApp();
-  const [kac, setKac] = useState(5);
+  const [kac, setKac] = useState(10);
   const benId = s.benId || 'ben';
   const zaman = (p) => p.t || Date.now() - (p.dk || 0) * 60000;
   const tum = [...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar].filter((p) => !(s.gizli || {})[p.id]);
