@@ -1,0 +1,6 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Çevrem ödeme</title>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b0d12;color:#eef1f7;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}b{font-size:20px;display:block;margin-bottom:8px}p{color:#9aa3b8;margin:0}</style></head>
+<body><div id="m"></div><script>
+var ok = new URLSearchParams(location.search).get('durum') === 'tamam';
+document.getElementById('m').innerHTML = ok ? '<b>Ödemen alındı</b><p>Bu pencereyi kapatıp Çevrem uygulamasına dönebilirsin. Reklamın kısa süre içinde onaylanmış görünecek.</p>' : '<b>Ödeme tamamlanmadı</b><p>Kartından para çekilmedi. Çevrem uygulamasına dönüp yeniden deneyebilirsin.</p>';
+</script></body></html>

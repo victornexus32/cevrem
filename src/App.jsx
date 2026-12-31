@@ -4,6 +4,7 @@ import { Ikon } from './ui.jsx';
 import { Karsilama, IlSec } from './screens/Il.jsx';
 import Ana, { TumModuller, Arama, Bildirimler } from './screens/Ana.jsx';
 import Modul from './screens/Modul.jsx';
+import Harita from './screens/Harita.jsx';
 import { IsletmePage, Sepet, SiparisTakip, Siparislerim } from './screens/Isletme.jsx';
 import { KampanyaDetay } from './screens/Kampanya.jsx';
 import { Kesfet, PostDetay, Paylas, HikayeGor, Profil, Mesajlar, Sohbet } from './screens/Sosyal.jsx';
@@ -37,6 +38,7 @@ export default function App() {
     case 'ara': el = <Arama q={ekran.q} />; break;
     case 'bildirim': el = <Bildirimler />; break;
     case 'modul': el = <Modul id={ekran.id} />; break;
+    case 'harita': el = <Harita tur={ekran.tur} />; break;
     case 'isletme': el = <IsletmePage id={ekran.id} />; bar = false; break;
     case 'sepet': el = <Sepet />; bar = false; break;
     case 'siparis': el = <SiparisTakip id={ekran.id} />; bar = false; break;

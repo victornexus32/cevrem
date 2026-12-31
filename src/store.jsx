@@ -171,7 +171,7 @@ export function AppProvider({ children }) {
     },
     async ilAyar(iller, patch) {
       if (DEMO) return set((o) => { const a = { ...o.ayar }; iller.forEach((k) => { a[k] = { ...(a[k] || {}), ...patch }; }); return { ayar: a }; });
-      const satir = (k) => ({ il: k, ...(patch.moduller ? { moduller: patch.moduller } : {}), ...(patch.pano ? { pano: patch.pano } : {}), ...(patch.anaPano != null ? { ana_pano: patch.anaPano } : {}), ...(patch.kapasite != null ? { kapasite: patch.kapasite } : {}), ...('oneFiyat' in patch ? { one_fiyat: patch.oneFiyat } : {}), updated_at: new Date().toISOString() });
+      const satir = (k) => ({ il: k, ...(patch.moduller ? { moduller: patch.moduller } : {}), ...(patch.pano ? { pano: patch.pano } : {}), ...(patch.anaPano != null ? { ana_pano: patch.anaPano } : {}), ...(patch.kapasite != null ? { kapasite: patch.kapasite } : {}), ...(patch.reklam ? { reklam: patch.reklam } : {}), ...('oneFiyat' in patch ? { one_fiyat: patch.oneFiyat } : {}), updated_at: new Date().toISOString() });
       const ok = await dene(async () => chk(await sb.from('il_ayar').upsert(iller.map(satir))));
       yenile(); return ok;
     },

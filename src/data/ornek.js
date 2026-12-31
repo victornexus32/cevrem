@@ -100,7 +100,11 @@ export function ornekIl(kod) {
     { id: `${kod}-af2`, etkinlik: etkinlikler[2].id, art: 'festival', baslik: etkinlikler[2].ad, alt: 'Etkinlik · ücretsiz' }
   ];
   const anaPano = { bid: isletmeler[7].id, art: 'kahvalti', baslik: `Serpme kahvaltı hafta sonu ${ilde(ad)}`, alt: isletmeler[7].ad, ornek: true };
-  return { anaPano, isletmeler, kampanyalar, eczaneler, etkinlikler, haberler, pazar, kariyer, ustalar, kayip, kan, anketler, hatlar, kurumlar, gezi, kullanicilar, postlar, hikayeler, afisler };
+  // örnek reklamlar: büyük panoda ve şeritte 15 saniyede bir döner
+  const reklamlar = [[7, `Serpme kahvaltı hafta sonu ${ilde(ad)}`], [4, 'Tüm pastalarda %20 indirim'], [0, 'Öğle menüsü 199 TL'], [9, 'Yeni sezon saç bakımı']].filter(([i]) => isletmeler[i]).map(([i, baslik]) => ({ id: `${kod}-rk${i}`, bid: isletmeler[i].id, ad: isletmeler[i].ad, art: isletmeler[i].art, baslik, ornek: true }));
+  isletmeler.forEach((b, i) => { if (i % 6 === 1) b.sponsor = true; });
+  ustalar.forEach((u, i) => { if (i === 0) u.sponsor = true; });
+  return { reklamlar, anaPano, isletmeler, kampanyalar, eczaneler, etkinlikler, haberler, pazar, kariyer, ustalar, kayip, kan, anketler, hatlar, kurumlar, gezi, kullanicilar, postlar, hikayeler, afisler };
 }
 
 const GEZI = {
