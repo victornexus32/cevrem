@@ -1,0 +1,1020 @@
+{
+ "zaman": "2026-12-31T17:55:33.421101Z",
+ "iller": {
+  "01": {
+   "turler": {
+    "otobus": 132,
+    "metro": 1,
+    "dolmus": 1
+   },
+   "saatli": 132,
+   "osm_hata": null
+  },
+  "02": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "03": {
+   "turler": {
+    "teleferik": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "04": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "05": {
+   "turler": {
+    "banliyo": 49
+   },
+   "saatli": 49,
+   "osm_hata": null
+  },
+  "06": {
+   "turler": {
+    "metro": 6,
+    "otobus": 349,
+    "tramvay": 1,
+    "banliyo": 1,
+    "teleferik": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "07": {
+   "turler": {
+    "otobus": 162,
+    "banliyo": 2,
+    "tramvay": 3,
+    "vapur": 2,
+    "dolmus": 1,
+    "teleferik": 3
+   },
+   "saatli": 167,
+   "osm_hata": null
+  },
+  "08": {
+   "turler": {
+    "otobus": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "09": {
+   "turler": {
+    "dolmus": 1,
+    "otobus": 13,
+    "banliyo": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "10": {
+   "turler": {
+    "otobus": 37
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "11": {
+   "turler": {
+    "tramvay": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "12": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "13": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "14": {
+   "turler": {
+    "otobus": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "15": {
+   "turler": {
+    "otobus": 18
+   },
+   "saatli": 18,
+   "osm_hata": null
+  },
+  "16": {
+   "turler": {
+    "tramvay": 4,
+    "otobus": 15,
+    "metro": 2,
+    "teleferik": 3
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "17": {
+   "turler": {
+    "otobus": 11,
+    "vapur": 1
+   },
+   "saatli": 11,
+   "osm_hata": null
+  },
+  "18": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "19": {
+   "turler": {
+    "otobus": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "20": {
+   "turler": {
+    "otobus": 1,
+    "teleferik": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "21": {
+   "turler": {
+    "otobus": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "22": {
+   "turler": {
+    "otobus": 18
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "23": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "24": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "25": {
+   "turler": {
+    "banliyo": 6,
+    "otobus": 51,
+    "metro": 1,
+    "teleferik": 2
+   },
+   "saatli": 58,
+   "osm_hata": null
+  },
+  "26": {
+   "turler": {
+    "tramvay": 9
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "27": {
+   "turler": {
+    "otobus": 163,
+    "tramvay": 3,
+    "banliyo": 1
+   },
+   "saatli": 167,
+   "osm_hata": null
+  },
+  "28": {
+   "turler": {
+    "otobus": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "29": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "30": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "31": {
+   "hata": "HTTP Error 504: Gateway Timeout"
+  },
+  "32": {
+   "turler": {
+    "otobus": 3
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "33": {
+   "turler": {
+    "otobus": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "34": {
+   "turler": {
+    "otobus": 405,
+    "vapur": 7,
+    "tramvay": 3,
+    "teleferik": 4,
+    "metro": 16,
+    "banliyo": 3
+   },
+   "saatli": 415,
+   "osm_hata": null
+  },
+  "35": {
+   "turler": {
+    "otobus": 421,
+    "vapur": 19,
+    "metro": 2,
+    "tramvay": 5,
+    "banliyo": 13,
+    "dolmus": 4,
+    "teleferik": 2
+   },
+   "saatli": 447,
+   "osm_hata": null
+  },
+  "36": {
+   "turler": {
+    "otobus": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "37": {
+   "turler": {
+    "otobus": 23
+   },
+   "saatli": 23,
+   "osm_hata": null
+  },
+  "38": {
+   "turler": {
+    "otobus": 36,
+    "tramvay": 7,
+    "teleferik": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "39": {
+   "turler": {
+    "otobus": 6
+   },
+   "saatli": 6,
+   "osm_hata": null
+  },
+  "40": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "41": {
+   "turler": {
+    "otobus": 27,
+    "banliyo": 1,
+    "tramvay": 4,
+    "teleferik": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "42": {
+   "turler": {
+    "otobus": 166,
+    "tramvay": 3
+   },
+   "saatli": 169,
+   "osm_hata": null
+  },
+  "43": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "44": {
+   "turler": {
+    "troleybus": 2,
+    "otobus": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "45": {
+   "turler": {
+    "otobus": 32
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "46": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "47": {
+   "turler": {
+    "otobus": 87
+   },
+   "saatli": 87,
+   "osm_hata": null
+  },
+  "48": {
+   "turler": {
+    "otobus": 321,
+    "vapur": 7
+   },
+   "saatli": 321,
+   "osm_hata": null
+  },
+  "49": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "50": {
+   "turler": {
+    "otobus": 14
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "51": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "52": {
+   "turler": {
+    "otobus": 45,
+    "vapur": 2,
+    "teleferik": 1
+   },
+   "saatli": 45,
+   "osm_hata": null
+  },
+  "53": {
+   "turler": {
+    "otobus": 13,
+    "dolmus": 5,
+    "teleferik": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "54": {
+   "turler": {
+    "otobus": 3,
+    "teleferik": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "55": {
+   "turler": {
+    "otobus": 1,
+    "tramvay": 3,
+    "teleferik": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "56": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "57": {
+   "turler": {
+    "otobus": 6
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "58": {
+   "turler": {
+    "otobus": 5
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "59": {
+   "turler": {
+    "otobus": 10
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "60": {
+   "turler": {
+    "otobus": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "61": {
+   "turler": {
+    "otobus": 8,
+    "dolmus": 11
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "62": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "63": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "64": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "65": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "66": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "67": {
+   "turler": {
+    "vapur": 1,
+    "otobus": 2
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "68": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "69": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "70": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "71": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "72": {
+   "turler": {
+    "otobus": 25
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "73": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "74": {
+   "turler": {
+    "otobus": 13
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "75": {
+   "turler": {
+    "otobus": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "76": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "77": {
+   "turler": {
+    "vapur": 1,
+    "otobus": 1
+   },
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "78": {
+   "turler": {
+    "otobus": 11
+   },
+   "saatli": 11,
+   "osm_hata": null
+  },
+  "79": {
+   "turler": {},
+   "saatli": 0,
+   "osm_hata": null
+  },
+  "80": {
+   "turler": {
+    "otobus": 15,
+    "teleferik": 1
+   },
+   "saatli": 15,
+   "osm_hata": null
+  },
+  "81": {
+   "turler": {
+    "otobus": 50
+   },
+   "saatli": 50,
+   "osm_hata": null
+  }
+ },
+ "kaynaklar": [
+  {
+   "il": "35",
+   "url": "https://www.eshot.gov.tr/gtfs/bus-eshot-gtfs.zip",
+   "not": "resmî adres açılmadı, Mobility Database kopyası kullanıldı"
+  },
+  {
+   "il": "35",
+   "url": "https://www.izban.com.tr/gtfs/rail-izban-gtfs.zip",
+   "not": "resmî adres açılmadı, Mobility Database kopyası kullanıldı"
+  },
+  {
+   "il": "35",
+   "url": "https://files.mobilitydatabase.org/mdb-1823/latest.zip",
+   "son_tarih": "2026-10-09",
+   "guncel": true,
+   "hat": 421,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "35",
+   "url": "https://coreapi.izdeniz.com.tr/api/v1/public/gtfs/ship-izdeniz-gtfs.zip",
+   "son_tarih": "2027-12-11",
+   "guncel": true,
+   "hat": 19,
+   "turler": [
+    "vapur"
+   ]
+  },
+  {
+   "il": "35",
+   "url": "https://www.izmirmetro.com.tr/gtfs/rail-metro-gtfs.zip",
+   "son_tarih": "2027-07-09",
+   "guncel": true,
+   "hat": 2,
+   "turler": [
+    "metro"
+   ]
+  },
+  {
+   "il": "35",
+   "url": "https://www.tramizmir.com/gtfs/rail-tramizmir-gtfs.zip",
+   "son_tarih": "2027-07-16",
+   "guncel": true,
+   "hat": 5,
+   "turler": [
+    "tramvay"
+   ]
+  },
+  {
+   "il": "35",
+   "url": "https://files.mobilitydatabase.org/mdb-1828/latest.zip",
+   "son_tarih": "2025-01-01",
+   "guncel": false,
+   "hat": 8,
+   "turler": [
+    "banliyo"
+   ]
+  },
+  {
+   "il": "27",
+   "url": "https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip",
+   "son_tarih": "2100-05-10",
+   "guncel": true,
+   "hat": 167,
+   "turler": [
+    "banliyo",
+    "otobus",
+    "tramvay"
+   ]
+  },
+  {
+   "il": "41",
+   "ckan_hata": "<urlopen error timed out>"
+  },
+  {
+   "il": "42",
+   "url": "https://acikveri.konya.bel.tr/dataset/c2e034e6-e015-49c6-8eec-6e2f7de9c105/resource/c1d5a1a4-87c4-4a1d-9f4e-e1807a5b0d6e/download/gtfs_11_2026.zip",
+   "son_tarih": "2030-12-31",
+   "guncel": true,
+   "hat": 169,
+   "turler": [
+    "otobus",
+    "tramvay"
+   ]
+  },
+  {
+   "il": "34",
+   "ckan_hata": "<urlopen error timed out>"
+  },
+  {
+   "il": "78",
+   "url": "https://files.mobilitydatabase.org/mdb-3393/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 11,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "80",
+   "url": "https://files.mobilitydatabase.org/mdb-3394/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 15,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "52",
+   "url": "https://files.mobilitydatabase.org/mdb-3395/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 45,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "48",
+   "url": "https://files.mobilitydatabase.org/mdb-3396/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 321,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "47",
+   "url": "https://files.mobilitydatabase.org/mdb-3397/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 87,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "39",
+   "url": "https://files.mobilitydatabase.org/mdb-3399/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 5,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "37",
+   "url": "https://files.mobilitydatabase.org/mdb-3400/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 23,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "25",
+   "url": "https://files.mobilitydatabase.org/mdb-3402/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 58,
+   "turler": [
+    "banliyo",
+    "metro",
+    "otobus"
+   ]
+  },
+  {
+   "il": "81",
+   "url": "https://files.mobilitydatabase.org/mdb-3403/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 50,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "17",
+   "url": "https://files.mobilitydatabase.org/mdb-3404/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 11,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "15",
+   "url": "https://files.mobilitydatabase.org/mdb-3405/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 18,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "07",
+   "url": "https://files.mobilitydatabase.org/mdb-3406/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 167,
+   "turler": [
+    "banliyo",
+    "otobus",
+    "tramvay"
+   ]
+  },
+  {
+   "il": "01",
+   "url": "https://files.mobilitydatabase.org/mdb-3407/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 132,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "05",
+   "url": "https://files.mobilitydatabase.org/mdb-3646/latest.zip",
+   "son_tarih": "2027-01-11",
+   "guncel": true,
+   "hat": 49,
+   "turler": [
+    "banliyo"
+   ]
+  },
+  {
+   "il": "39",
+   "url": "https://files.mobilitydatabase.org/mdb-3710/latest.zip",
+   "son_tarih": "2027-12-31",
+   "guncel": true,
+   "hat": 1,
+   "turler": [
+    "otobus"
+   ]
+  },
+  {
+   "il": "41",
+   "url": "https://veri.kocaeli.bel.tr/dataset/toplu-ulasim-verisi",
+   "hata": "<urlopen error [Errno 110] Connection timed out>"
+  },
+  {
+   "il": "34",
+   "url": "https://data.ibb.gov.tr/en/dataset/iett-gtfs-verisi",
+   "hata": "<urlopen error [Errno 110] Connection timed out>"
+  },
+  {
+   "il": "34",
+   "url": "https://files.mobilitydatabase.org/mdb-3398/latest.zip",
+   "son_tarih": "2026-12-31",
+   "guncel": true,
+   "hat": 415,
+   "turler": [
+    "otobus",
+    "tramvay",
+    "vapur"
+   ]
+  }
+ ],
+ "katalog": [
+  {
+   "id": "mdb-1122",
+   "saglayici": "Kocaeli",
+   "il": "41",
+   "durum": "deprecated",
+   "url": "http://kocaeli.bel.tr/webfiles/userfiles/files/birimler/bilgi-islem-dairesi-baskanligi/kocaeli-gtfs.zip"
+  },
+  {
+   "id": "mdb-1823",
+   "saglayici": "Eshot",
+   "il": "35",
+   "durum": "inactive",
+   "url": "https://www.eshot.gov.tr/gtfs/bus-eshot-gtfs.zip"
+  },
+  {
+   "id": "mdb-1824",
+   "saglayici": "METRO İZMİR",
+   "il": "35",
+   "durum": "active",
+   "url": "https://www.izmirmetro.com.tr/gtfs/rail-metro-gtfs.zip"
+  },
+  {
+   "id": "mdb-1828",
+   "saglayici": "IZBAN",
+   "il": "35",
+   "durum": "inactive",
+   "url": "https://www.izban.com.tr/gtfs/rail-izban-gtfs.zip"
+  },
+  {
+   "id": "mdb-1829",
+   "saglayici": "TRAM İZMİR",
+   "il": "35",
+   "durum": "active",
+   "url": "https://www.tramizmir.com/gtfs/rail-tramizmir-gtfs.zip"
+  },
+  {
+   "id": "mdb-2381",
+   "saglayici": "Isparta Özel Halk Otobüsleri",
+   "il": "32",
+   "durum": "inactive",
+   "url": "https://ots.kentekspress.com.tr/gtsf/4_gtfs.zip"
+  },
+  {
+   "id": "mdb-2710",
+   "saglayici": "Kocaeli Toplu Taşıma",
+   "il": "41",
+   "durum": "active",
+   "url": "https://veri.kocaeli.bel.tr/dataset/toplu-ulasim-verisi"
+  },
+  {
+   "id": "mdb-2922",
+   "saglayici": "Flixbus Türkiye",
+   "il": "01",
+   "durum": "active",
+   "url": "https://gtfs.gis.flix.tech/gtfs_generic_turkey.zip"
+  },
+  {
+   "id": "mdb-3128",
+   "saglayici": "Istanbul IETT GTFS Data",
+   "il": "34",
+   "durum": "active",
+   "url": "https://data.ibb.gov.tr/en/dataset/iett-gtfs-verisi"
+  },
+  {
+   "id": "mdb-3393",
+   "saglayici": "KentKart Safranbolu - Third party generated from KentKart",
+   "il": "78",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/safranbolu.zip"
+  },
+  {
+   "id": "mdb-3394",
+   "saglayici": "KentKart Osmaniye - Third party generated from KentKart",
+   "il": "80",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/osmaniye.zip"
+  },
+  {
+   "id": "mdb-3395",
+   "saglayici": "KentKart Ordu - Third party generated from KentKart",
+   "il": "52",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/ordu.zip"
+  },
+  {
+   "id": "mdb-3396",
+   "saglayici": "KentKart Muğla - Third party generated from KentKart",
+   "il": "48",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/mugla.zip"
+  },
+  {
+   "id": "mdb-3397",
+   "saglayici": "KentKart Mardin - Third party generated from KentKart",
+   "il": "47",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/mardin.zip"
+  },
+  {
+   "id": "mdb-3398",
+   "saglayici": "KentKart Kocaeli - Third party generated from KentKart",
+   "il": "34",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/kocaeli.zip"
+  },
+  {
+   "id": "mdb-3399",
+   "saglayici": "KentKart Kirklareli - Third party generated from KentKart",
+   "il": "39",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/kirklareli.zip"
+  },
+  {
+   "id": "mdb-3400",
+   "saglayici": "KentKart Kastamonu - Third party generated from KentKart",
+   "il": "37",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/kastamonu.zip"
+  },
+  {
+   "id": "mdb-3401",
+   "saglayici": "KentKart Gaziantep - Third party generated from KentKart",
+   "il": "27",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/gaziantep.zip"
+  },
+  {
+   "id": "mdb-3402",
+   "saglayici": "KentKart Erzurum - Third party generated from KentKart",
+   "il": "25",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/erzurum.zip"
+  },
+  {
+   "id": "mdb-3403",
+   "saglayici": "KentKart Duzce - Third party generated from KentKart",
+   "il": "81",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/duzce.zip"
+  },
+  {
+   "id": "mdb-3404",
+   "saglayici": "KentKart Canakkale - Third party generated from KentKart",
+   "il": "17",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/canakkale.zip"
+  },
+  {
+   "id": "mdb-3405",
+   "saglayici": "KentKart Burdur - Third party generated from KentKart",
+   "il": "15",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/burdur.zip"
+  },
+  {
+   "id": "mdb-3406",
+   "saglayici": "KentKart Antalya - Third party generated from KentKart",
+   "il": "07",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/antalya.zip"
+  },
+  {
+   "id": "mdb-3407",
+   "saglayici": "KentKart Adana - Third party generated from KentKart",
+   "il": "01",
+   "durum": "active",
+   "url": "https://github.com/Egezenn/kk-gtfs/raw/main/data/adana.zip"
+  },
+  {
+   "id": "mdb-3646",
+   "saglayici": "Ray Atlas — Türkiye Demiryollar GTFS Static",
+   "il": "05",
+   "durum": "active",
+   "url": "https://ttezer.github.io/tr-railways/gtfs/latest.zip"
+  },
+  {
+   "id": "mdb-3710",
+   "saglayici": "Düğüncübaşı 24 Nolu Yolcu Taşıma Kooperatifi",
+   "il": "39",
+   "durum": "active",
+   "url": "https://raw.githubusercontent.com/duguncubasihaber/duguncubasi-gtfs/main/google_transit.zip"
+  }
+ ]
+}
