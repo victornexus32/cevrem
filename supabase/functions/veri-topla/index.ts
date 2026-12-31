@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
   // sıra: en eski / hiç yapılmamış işlerden birkaçını yap
   const { data: d } = await admin.from('veri_durum').select('il,tur,son');
   const son = new Map((d || []).map((x) => [x.il + x.tur, x.son ? Date.parse(x.son) : 0]));
-  const isler = ILLER.flatMap((il) => TURLER.map((tur) => ({ il, tur, son: son.get(il + tur) || 0 }))).filter((x) => x.son < Date.now() - 7 * 864e5).sort((a, b) => a.son - b.son).slice(0, g.adet || 3);
+  const isler = ILLER.flatMap((il) => TURLER.map((tur) => ({ il, tur, son: son.get(il + tur) || 0 }))).filter((x) => x.son < Date.now() - (x.tur === 'hat' ? 1 : 7) * 864e5) // hatlar hazır dosyadan günlük içe aktarılır.sort((a, b) => a.son - b.son).slice(0, g.adet || 3);
   const sonuc = [];
   for (const x of isler) sonuc.push(await is_(x.il, x.tur));
   return cevap(sonuc);
