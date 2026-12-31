@@ -16,8 +16,8 @@ const bugunTR = () => new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 1
 
 export async function ilVerisi(il, uid) {
   const q = (p) => p.then((r) => { if (r.error) console.warn(r.error.message); return r.data || []; });
-  const [biz, kamp, etk, hab, ilan, ecz, hat, kur, gez, ank, ankS, kan, kanS, post, hik, pano, ayar] = await Promise.all([
-    q(sb.from('businesses').select('id,owner_id,name,category,tur,phone,address,ilce,hours,delivers,pickup,min_basket,delivery_fee,logo_url,banners,one_until,showcase_only').eq('il', il).eq('status', 'onayli').eq('hidden', false).limit(500)),
+  const [biz, kamp, etk, hab, ilan, ecz, hat, kur, gez, ank, ankS, kan, kanS, post, hik, rek, oneler, ayar] = await Promise.all([
+    q(sb.from('businesses').select('id,owner_id,name,category,tur,phone,address,ilce,hours,delivers,pickup,min_basket,delivery_fee,logo_url,banners,one_until,showcase_only,lat,lng').eq('il', il).eq('status', 'onayli').eq('hidden', false).limit(500)),
     q(sb.from('kampanyalar').select('*').eq('il', il).eq('aktif', true).gte('son', bugunTR()).order('created_at', { ascending: false }).limit(100)),
     q(sb.from('etkinlikler').select('*').eq('il', il).eq('hidden', false).gte('tarih', new Date(Date.now() - 6 * 3600e3).toISOString()).order('tarih').limit(60)),
     q(sb.from('haberler').select('*').eq('il', il).eq('gizli', false).order('yayin', { ascending: false }).limit(40)),
@@ -32,7 +32,8 @@ export async function ilVerisi(il, uid) {
     q(sb.rpc('kan_sayilari', { p_il: il })),
     q(sb.from('posts').select('id,author_id,business_id,kind,display_name,text,image_url,created_at').eq('il', il).eq('hidden', false).order('created_at', { ascending: false }).limit(80)),
     q(sb.from('stories').select('id,author_id,business_id,display_name,text,image_url,created_at').eq('il', il).eq('hidden', false).gt('expires_at', new Date().toISOString()).order('created_at', { ascending: false }).limit(60)),
-    q(sb.from('panolar').select('*').eq('il', il)),
+    q(sb.rpc('yayindaki_reklamlar', { p_il: il })),
+    q(sb.rpc('one_cikanlar', { p_il: il })),
     q(sb.from('il_ayar').select('*').eq('il', il).maybeSingle().then((r) => ({ data: r.data ? [r.data] : [] })))
   ]);
   const bizIds = biz.map((b) => b.id);
@@ -45,10 +46,12 @@ export async function ilVerisi(il, uid) {
     postIds.length ? q(sb.from('comments').select('post_id').in('post_id', postIds).eq('hidden', false)) : []
   ]);
   const simdi = Date.now();
+  const oneSet = new Set(oneler.map((o) => o.business_id));
+  const oneMi = (b) => oneSet.has(b.id) || !!(b.one_until && new Date(b.one_until).getTime() > simdi);
   const isletmeler = biz.filter((b) => b.tur !== 'usta').map((b) => ({
     id: b.id, sahip: b.owner_id, tur: b.tur, ad: b.name, kategori: b.category, art: artOf(b.category), foto: b.logo_url || b.banners?.[0]?.image || null,
     adres: b.address || '', ilce: b.ilce || '', saat: b.hours || '', tel: b.phone || '', acik: null, teslimat: b.delivers && !b.showcase_only, gelal: b.pickup,
-    min: Number(b.min_basket) || 0, ucret: Number(b.delivery_fee) || 0, sponsor: !!(b.one_until && new Date(b.one_until).getTime() > simdi),
+    min: Number(b.min_basket) || 0, ucret: Number(b.delivery_fee) || 0, sponsor: oneMi(b), lat: b.lat, lng: b.lng,
     menu: urun.filter((u) => u.business_id === b.id).map((u) => ({ id: u.id, ad: u.name, aciklama: u.description, fiyat: Number(u.price), bolum: u.section }))
   }));
   const bizAd = Object.fromEntries(biz.map((b) => [b.id, b]));
@@ -56,16 +59,15 @@ export async function ilVerisi(il, uid) {
   const ad = (id) => kullanicilar.find((k) => k.id === id)?.ad || 'Kullanıcı';
   const sayac = (arr, k) => arr.reduce((m, x) => ((m[x[k]] = (m[x[k]] || 0) + 1), m), {});
   const bSay = sayac(begeni, 'post_id'), ySay = sayac(yorum, 'post_id');
-  const yayinda = (p) => p.durum === 'yayinda' && p.baslangic <= bugunTR() && new Date(p.baslangic).getTime() + p.gun * 864e5 > simdi - 3 * 3600e3;
-  const pAfis = pano.filter((p) => !p.ana && yayinda(p)).map((p) => ({ id: p.id, pano: true, bid: p.business_id, foto: p.image_url, art: artOf(bizAd[p.business_id]?.category), baslik: p.baslik, alt: bizAd[p.business_id]?.name || '' }));
-  const ana = pano.find((p) => p.ana && yayinda(p));
+  // bugün yayında olan, ödenmiş reklamlar: ana ekranda büyük panoda ve diğer ekranlarda şeritte sırayla döner
+  const reklamlar = rek.map((r) => ({ id: r.id, bid: r.business_id, ad: r.ad, tur: r.tur, kategori: r.kategori, art: artOf(r.kategori), foto: r.foto, logo: r.logo, baslik: r.baslik || r.ad }));
   const etkinlikler = etk.map((e) => ({ id: e.id, art: ETK_ART[e.tur] || 'festival', foto: e.image_url, tur: e.tur, ad: e.baslik, yer: e.yer, tarih: e.tarih, saat: new Date(e.tarih).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' }), fiyat: Number(e.fiyat), aciklama: e.aciklama, link: e.kaynak_url, uid: e.author_id }));
   const haberler = hab.map((h) => ({ id: h.id, art: 'haber', baslik: h.baslik, kategori: h.kaynak, kaynak: h.kaynak, dk: dk(h.yayin), ozet: h.ozet, link: h.link }));
   const kurumGrup = [...new Set(kur.map((k) => k.grup))].map((g) => ({ grup: g, liste: kur.filter((k) => k.grup === g) }));
   return {
     canli: true, ayar: ayar[0] || null,
     isletmeler,
-    ustalar: biz.filter((b) => b.tur === 'usta').map((b) => ({ id: b.id, sahip: b.owner_id, alan: b.category, ikon: USTA_IKON[b.category] || 'Wrench', ad: b.name, ilce: b.ilce || '', tel: b.phone || '' })),
+    ustalar: biz.filter((b) => b.tur === 'usta').map((b) => ({ id: b.id, sahip: b.owner_id, sponsor: oneMi(b), lat: b.lat, lng: b.lng, alan: b.category, ikon: USTA_IKON[b.category] || 'Wrench', ad: b.name, ilce: b.ilce || '', tel: b.phone || '' })),
     kampanyalar: kamp.filter((k) => bizAd[k.business_id]).map((k) => ({ id: k.id, bid: k.business_id, tip: k.tip, oran: k.oran, damga: k.damga_sayi, baslik: k.baslik, son: k.son, art: artOf(bizAd[k.business_id]?.category) })),
     eczaneler: ecz.map((e) => ({ id: e.id, ad: e.ad, ilce: e.ilce || '', adres: e.adres || '', tel: e.telefon || '', kaynak: e.kaynak_url })),
     etkinlikler, haberler,
@@ -80,9 +82,8 @@ export async function ilVerisi(il, uid) {
     kullanicilar,
     postlar: post.map((p) => ({ id: p.id, uid: p.author_id, foto: p.image_url, art: 'kahve', metin: p.text, begeni: bSay[p.id] || 0, yorum: ySay[p.id] || 0, t: new Date(p.created_at).getTime(), isletme: p.business_id })),
     hikayeler: hik.map((h) => ({ id: h.id, uid: h.author_id, bid: h.business_id, foto: h.image_url, art: 'gece', metin: h.text, t: new Date(h.created_at).getTime() })),
-    afisler: [...pAfis, ...(haberler[0] ? [{ id: 'h-' + haberler[0].id, haber: haberler[0].id, art: 'haber', baslik: haberler[0].baslik, alt: 'Haber' }] : []), ...(etkinlikler[0] ? [{ id: 'e-' + etkinlikler[0].id, etkinlik: etkinlikler[0].id, art: etkinlikler[0].art, foto: etkinlikler[0].foto, baslik: etkinlikler[0].ad, alt: 'Etkinlik' }] : [])],
-    anaPano: ana ? { bid: ana.business_id, foto: ana.image_url, art: artOf(bizAd[ana.business_id]?.category), baslik: ana.baslik, alt: bizAd[ana.business_id]?.name } : null,
-    panolarHepsi: pano,
+    afisler: [...(haberler[0] ? [{ id: 'h-' + haberler[0].id, haber: haberler[0].id, art: 'haber', baslik: haberler[0].baslik, alt: 'Haber' }] : []), ...(etkinlikler[0] ? [{ id: 'e-' + etkinlikler[0].id, etkinlik: etkinlikler[0].id, art: etkinlikler[0].art, foto: etkinlikler[0].foto, baslik: etkinlikler[0].ad, alt: 'Etkinlik' }] : [])],
+    reklamlar,
     benimBegeni: uid ? Object.fromEntries(begeni.filter((b) => b.user_id === uid).map((b) => [b.post_id, true])) : {}
   };
 }

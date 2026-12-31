@@ -1,3 +1,5 @@
+import { SeritReklam } from './Reklam.jsx';
+import Harita from './Harita.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { sb } from '../supabase.js';
 import { useApp } from '../store.jsx';
@@ -13,11 +15,12 @@ export default function Modul({ id }) {
   const m = moduller.find((x) => x.id === id);
   if (!m?.acik) return (<div><Ust baslik={MODUL[id]?.ad} /><Bos ikon="EyeOff" baslik="Bu bölüm bu ilde kapalı" metin="Yönetim panelinden açılabilir." /></div>);
   const ad = m.ad || MODUL[id].ad;
+  if (id === 'harita') return <Harita />;
   const E = { sofra: Vitrinler, mekan: Vitrinler, firma: Vitrinler, kampanya: Kampanyalar, kariyer: Kariyer, etkinlik: Etkinlikler, haber: Haberler, eczane: Eczane, pazar: Pazar, usta: Usta, kurum: Kurumlar, ulasim: Ulasim, kan: Kan, gezi: Gezi, kayip: Kayip, anket: Anket }[id];
   return <E id={id} ad={ad} />;
 }
 
-const UstM = ({ id, ad, sag }) => { const { s } = useApp(); return <Ust baslik={ad} alt={`${IL[s.il].ad} · ${MODUL[id].aciklama}`} sag={sag} />; };
+const UstM = ({ id, ad, sag }) => { const { s } = useApp(); return <><Ust baslik={ad} alt={`${IL[s.il].ad} · ${MODUL[id].aciklama}`} sag={sag} /><SeritReklam /></>; };
 
 function Vitrinler({ id, ad }) {
   const { veri, git } = useApp();
@@ -32,13 +35,13 @@ function Vitrinler({ id, ad }) {
       <Ara deger={q} setDeger={setQ} yer={id === 'sofra' ? 'Restoran ya da yemek ara' : id === 'mekan' ? 'Kafe, okey salonu, çay bahçesi' : 'Kuaför, kasap, terzi…'} />
       <Ciplar liste={kats} deger={k} setDeger={setK} />
       {id === 'sofra' && <div className="uyari" style={{ marginBottom: 12, background: 'var(--accs)', borderColor: 'rgba(255,138,61,.3)', color: '#ffd2b0' }}><b>Komisyonsuz sipariş.</b> Ödeme kapıda nakit ya da kartla, teslimatı restoran yapar.</div>}
-      <div className="kucuk mut pad" style={{ paddingBottom: 8 }}>{l.length} işletme · {sira === 'yakin' ? 'yakına göre' : 'puana göre'}</div>
+      <div className="kucuk mut pad row" style={{ paddingBottom: 8, justifyContent: 'space-between' }}><span>{l.length} işletme · {sira === 'yakin' ? 'yakına göre' : 'puana göre'}</span><button className="link kucuk" onClick={() => git('harita', { tur: id })}><Ikon ad="Map" size={14} /> Haritada gör</button></div>
       {!l.length && <Bos ikon="Store" baslik="Bu ilde henüz işletme yok" metin="İşletmeni ücretsiz ekleyebilirsin."><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button></Bos>}
       <div className="liste">{l.map((b) => (
-        <button key={b.id} className="satir" onClick={() => git('isletme', { id: b.id })}>
+        <button key={b.id} className={'satir' + (b.sponsor ? ' one-cikan' : '')} onClick={() => git('isletme', { id: b.id })}>
           <div className="satir-g"><Pic src={b.foto} art={b.art} /></div>
           <div className="grow">
-            <div className="row" style={{ gap: 6 }}>{b.sponsor && <Rozet renk="var(--sari)"><Ikon ad="TrendingUp" size={10} />Öne çıkan</Rozet>}{b.acik != null && <span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span>}</div>
+            <div className="row" style={{ gap: 6 }}>{b.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}{b.acik != null && <span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span>}</div>
             <b>{b.ad}</b>
             <div className="m"><Puan p={b.puan} n={b.yorum} />{b.puan && <span className="ayrac" />}{b.kategori}{b.mesafe ? <><span className="ayrac" />{b.mesafe} km</> : b.ilce ? <><span className="ayrac" />{b.ilce}</> : null}</div>
             {id === 'sofra' && <div className="m">{b.teslimat ? `Adrese teslim${b.sure ? ' ' + b.sure : ''} · Min. ${para(b.min)}` : 'Yalnızca gel al'}</div>}
@@ -181,7 +184,7 @@ function Usta({ id, ad }) {
   const { veri, git } = useApp();
   const alanlar = [...new Set(veri.ustalar.map((u) => u.alan))];
   const [k, setK] = useState('Tümü');
-  const l = veri.ustalar.filter((u) => k === 'Tümü' || u.alan === k);
+  const l = veri.ustalar.filter((u) => k === 'Tümü' || u.alan === k).sort((a, b) => (b.sponsor ? 1 : 0) - (a.sponsor ? 1 : 0));
   return (
     <div><UstM id={id} ad={ad} />
       <div className="izgara" style={{ gridTemplateColumns: 'repeat(3, minmax(0,1fr))', paddingTop: 4 }}>
@@ -189,9 +192,9 @@ function Usta({ id, ad }) {
       </div>
       {!l.length && <Bos ikon="Wrench" baslik="Bu ilde henüz usta yok" metin="Ustaysan ücretsiz kayıt olup kendini ekleyebilirsin." />}
       <div className="liste" style={{ paddingTop: 10 }}>{l.map((u) => (
-        <div key={u.id} className="satir">
+        <div key={u.id} className={'satir' + (u.sponsor ? ' one-cikan' : '')}>
           <Avatar u={{ ad: u.ad, renk: '#f4a261' }} size={48} />
-          <div className="grow"><b>{u.ad}</b><div className="m">{u.alan}{u.ilce && ' · ' + u.ilce}</div>{u.puan && <div className="m"><Puan p={u.puan} /> · {u.is} iş</div>}</div>
+          <div className="grow">{u.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}<b style={{ display: 'block' }}>{u.ad}</b><div className="m">{u.alan}{u.ilce && ' · ' + u.ilce}</div>{u.puan && <div className="m"><Puan p={u.puan} /> · {u.is} iş</div>}</div>
           <button className="ib" aria-label="Mesaj" onClick={() => git('sohbet', { id: 'usta-' + u.id, kisi: u.sahip, ad: u.ad })}><Ikon ad="MessageCircle" size={17} /></button>
           <a className="ib" href={'tel:' + u.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={17} /></a>
         </div>))}</div>

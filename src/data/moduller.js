@@ -3,6 +3,7 @@ export const MODULLER = [
   { id: 'sofra', ad: 'Sofra', ikon: 'UtensilsCrossed', renk: '#ff8a3d', grup: 'Ticaret', rozet: 'Komisyonsuz', aciklama: 'Yemek siparişi, kapıda ödeme' },
   { id: 'mekan', ad: 'Mekanlar', ikon: 'Coffee', renk: '#e0a96d', grup: 'Eğlence', aciklama: 'Kafe, okey salonu, çay bahçesi' },
   { id: 'firma', ad: 'Firmalar', ikon: 'Store', renk: '#5ec2ff', grup: 'Rehber', rozet: 'Rehber', aciklama: 'Kuaför, kasap, terzi ve tüm esnaf' },
+  { id: 'harita', ad: 'Harita', ikon: 'Map', renk: '#4dabf7', grup: 'Rehber', rozet: '3B', aciklama: 'İlin 3 boyutlu haritası ve işletmeler' },
   { id: 'kampanya', ad: 'Kampanyalar', ikon: 'TicketPercent', renk: '#ff5c7a', grup: 'Ticaret', rozet: 'Fırsat', aciklama: 'QR kupon ve dijital damga kartı' },
   { id: 'kariyer', ad: 'Kariyer', ikon: 'BriefcaseBusiness', renk: '#7c8cff', grup: 'Ticaret', rozet: 'Kariyer', aciklama: 'İş ilanları ve başvuru' },
   { id: 'etkinlik', ad: 'Etkinlikler', ikon: 'Ticket', renk: '#c77dff', grup: 'Eğlence', rozet: 'Yeni', aciklama: 'Konser, tiyatro, festival' },

@@ -66,24 +66,31 @@ function Genel({ il }) {
 }
 
 function Reklamlar({ il }) {
-  const { islem } = useApp();
+  const { say } = useApp();
+  const [f, setF] = useState('bekleyen');
   const [l, yukle] = useYukle(async () => {
-    const p = await q(sb.from('panolar').select('*').eq('il', il).order('created_at', { ascending: false }).limit(100));
-    const ids = [...new Set(p.map((x) => x.business_id))];
-    const [b, y] = ids.length ? await Promise.all([q(sb.from('businesses').select('id,name,phone,owner_id').in('id', ids)), q(sb.from('business_legal').select('business_id,email,phone,legal_name').in('business_id', ids))]) : [[], []];
-    return p.map((x) => ({ ...x, b: b.find((z) => z.id === x.business_id), y: y.find((z) => z.business_id === x.business_id) }));
+    const { data, error } = await sb.rpc('admin_reklam_listesi', { p_il: il });
+    if (error) { say(hataMetni(error)); return []; }
+    const ids = [...new Set((data || []).map((x) => x.business_id))];
+    const y = ids.length ? await q(sb.from('business_legal').select('business_id,email,phone,legal_name').in('business_id', ids)) : [];
+    return (data || []).map((x) => ({ ...x, y: y.find((z) => z.business_id === x.business_id) }));
   }, [il]);
-  const karar = async (p, d) => { await islem.panoKarar(p, d, il); yukle(); };
+  const karar = async (x, d) => { const { error } = await sb.rpc('admin_reklam_durum', { p_tablo: x.tablo, p_id: x.id, p_durum: d }); say(error ? hataMetni(error) : d === 'odendi' ? 'Ödendi olarak işaretlendi, yayına girdi' : 'Durum güncellendi'); yukle(); };
   if (!l) return <p className="pad mut">Yükleniyor…</p>;
+  const sure = (x) => x.durum === 'tutuldu' && new Date(x.tutma_bitis) < new Date();
+  const g = l.filter((x) => (f === 'bekleyen' ? x.durum === 'tutuldu' && !sure(x) : f === 'odendi' ? x.durum === 'odendi' : true));
+  const D = { tutuldu: ['Ödeme bekliyor', '#5ec2ff'], odendi: ['Ödendi', 'var(--ok)'], iptal: ['İptal', 'var(--mut)'], iade: ['İade', 'var(--mut)'] };
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>Talep gelince işletmeyle iletişime geçip ödemeyi al. Ödeme alınınca "Ödendi, yayına al" ile yayına sok. Yayın tarihinde reklam kendiliğinden görünür, süre bitince kalkar.</p>
-    {l.length ? <div className="liste">{l.map((p) => (
-      <div key={p.id} className="kart kart-p col">
-        <div className="row"><div className="satir-g" style={{ width: 56, height: 56 }}><Pic src={p.image_url} art="dukkan" /></div><div className="grow"><b>{p.baslik}</b><div className="kucuk mut">{p.b?.name} · {p.ana ? 'Ana ekran panosu' : 'Reklam panosu'}</div><div className="kucuk mut">{tarihYaz(p.baslangic)} · {p.gun} gün · {para(p.tutar)}</div></div><DurumRozet d={p.durum} /></div>
-        {p.y && <div className="kucuk mut">{p.y.legal_name} · {p.y.phone} · {p.y.email}</div>}
-        {['odeme', 'onay'].includes(p.durum) && <div className="row" style={{ gap: 8 }}><button className="btn yesil kucuk grow" onClick={() => karar(p, 'yayinda')}>Ödendi, yayına al</button><button className="btn ikinci kucuk grow" onClick={() => karar(p, 'red')}>Reddet</button></div>}
-        {p.durum === 'yayinda' && <button className="btn ikinci kucuk" onClick={() => karar(p, 'iptal')}>Yayından kaldır</button>}
-      </div>))}</div> : <Bos ikon="Megaphone" baslik="Bu ilde reklam talebi yok" />}
+    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>İşletmeler takvimden gün ya da dönem seçip öder. Kartla ödeme açıkken ödeme kendiliğinden işlenir. Açık değilken ödemeyi aldığında "Ödendi" de; ödenmeyen yer süresi dolunca kendiliğinden boşalır.</p>
+    <div className="hs ciplar">{[['bekleyen', 'Ödeme bekleyen'], ['odendi', 'Ödenen'], ['hepsi', 'Tümü']].map(([v, a]) => <button key={v} className={'cip' + (f === v ? ' on' : '')} onClick={() => setF(v)}>{a}</button>)}</div>
+    {g.length ? <div className="liste">{g.map((x) => { const [dA, dR] = sure(x) ? ['Süresi doldu', 'var(--mut)'] : D[x.durum] || D.tutuldu; return (
+      <div key={x.tablo + x.id} className="kart kart-p col">
+        <div className="row"><span className="yuv" style={{ background: x.tablo === 'one' ? 'rgba(255,201,77,.14)' : 'rgba(255,138,61,.14)', color: x.tablo === 'one' ? '#ffc94d' : 'var(--acc)' }}><Ikon ad={x.tablo === 'one' ? 'TrendingUp' : 'GalleryHorizontal'} size={19} /></span>
+          <div className="grow"><b>{x.ad}</b><div className="kucuk mut">{x.tablo === 'one' ? 'Öne çıkarma' : 'Reklam panosu'} · {x.aciklama} · {para(x.tutar)}</div></div><Rozet renk={dR}>{dA}</Rozet></div>
+        {x.y && <div className="kucuk mut">{x.y.legal_name} · {x.y.phone} · {x.y.email}</div>}
+        {x.durum === 'tutuldu' && !sure(x) && <div className="row" style={{ gap: 8 }}><button className="btn yesil kucuk grow" onClick={() => karar(x, 'odendi')}>Ödendi</button><button className="btn ikinci kucuk grow" onClick={() => karar(x, 'iptal')}>İptal et</button></div>}
+        {x.durum === 'odendi' && <button className="btn ikinci kucuk" onClick={() => karar(x, 'iade')}>İade edildi olarak işaretle</button>}
+      </div>); })}</div> : <Bos ikon="Megaphone" baslik="Bu listede kayıt yok" />}
   </>);
 }
 
@@ -223,42 +230,66 @@ function Moduller({ il }) {
   </>);
 }
 
+const REKLAM_VAR = { gun: 1000, kapasite: 15, aylik: 3, hafta: 1500, ay: 5000, one_kapasite: 10 };
 function Fiyatlar({ il }) {
   const { islem, say } = useApp();
   const [a] = useYukle(() => ayarOku(il), [il]);
   const [f, setF] = useState(null);
-  useEffect(() => { if (a) setF({ p1: a.pano?.[1] ?? PANO_PAKETLERI[0].fiyat, p3: a.pano?.[3] ?? PANO_PAKETLERI[1].fiyat, p7: a.pano?.[7] ?? PANO_PAKETLERI[2].fiyat, ana: a.ana_pano ?? ANA_PANO.fiyat, kap: a.kapasite ?? PANO_KAPASITE, one: a.one_fiyat ?? '' }); }, [a]);
+  useEffect(() => { if (a !== null) setF({ ...REKLAM_VAR, ...(a?.reklam || {}) }); }, [a]);
   if (!f) return <p className="pad mut">Yükleniyor…</p>;
-  const kaydet = async (hepsi) => { if (await islem.ilAyar(hepsi ? ILLER.map((x) => x.kod) : [il], { pano: { 1: +f.p1, 3: +f.p3, 7: +f.p7 }, anaPano: +f.ana, kapasite: +f.kap, oneFiyat: f.one === '' ? null : +f.one })) say(hepsi ? '81 ile uygulandı' : IL[il].ad + ' fiyatları kaydedildi'); };
+  const yeni = () => Object.fromEntries(Object.keys(REKLAM_VAR).map((k) => [k, +f[k] || REKLAM_VAR[k]]));
+  const kaydet = async (hepsi) => { if (await islem.ilAyar(hepsi ? ILLER.map((x) => x.kod) : [il], { reklam: yeni() })) say(hepsi ? '81 ile uygulandı' : IL[il].ad + ' için kaydedildi'); };
   const alan = (k, l) => <label>{l}<input inputMode="numeric" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value.replace(/\D/g, '') })} /></label>;
-  return (<div className="form">
-    <p className="kucuk mut">Uygulamada ücretli olan yalnızca bunlar. Fiyatlar il il ayrı belirlenebilir.</p>
-    {alan('p1', 'Reklam panosu · 1 gün (₺)')}{alan('p3', 'Reklam panosu · 3 gün (₺)')}{alan('p7', 'Reklam panosu · 7 gün (₺)')}
-    {alan('ana', 'Ana ekran panosu · haftalık (₺)')}{alan('kap', 'Bir günde en fazla pano')}
-    {alan('one', 'Öne çıkarma (₺) · boş bırakılırsa satışa kapalı')}
+  return (<><div className="form">
+    <p className="kucuk mut">Uygulamada ücretli olan yalnızca reklam panosu ve öne çıkarma. Fiyatlar il il ayrı belirlenebilir.</p>
+    {alan('gun', 'Reklam panosu · günlük (₺)')}{alan('kapasite', 'Bir günde en fazla reklam')}{alan('aylik', 'Bir işletme ayda en fazla kaç gün')}
+    {alan('hafta', 'Öne çıkarma · haftalık (₺)')}{alan('ay', 'Öne çıkarma · aylık (₺)')}{alan('one_kapasite', 'Her bölümde en fazla öne çıkan')}
     <div className="row" style={{ gap: 8 }}><button className="btn ikinci grow" onClick={() => kaydet(true)}>81 ile uygula</button><button className="btn grow" onClick={() => kaydet(false)}>{IL[il].ad} için kaydet</button></div>
+  </div><OdemeAyar /></>);
+}
+
+// PayTR anahtarları: yalnızca yazılır, uygulamada bir daha gösterilmez
+function OdemeAyar() {
+  const { say } = useApp();
+  const [d, yukle] = useYukle(async () => { const { data } = await sb.rpc('admin_odeme_durum'); return data || {}; }, []);
+  const [f, setF] = useState({ id: '', key: '', salt: '', test: true });
+  useEffect(() => { if (d) setF((x) => ({ ...x, test: d.test !== false })); }, [d]);
+  const kaydet = async () => {
+    const { error } = await sb.rpc('admin_odeme_ayar', { p_merchant_id: f.id, p_key: f.key, p_salt: f.salt, p_test: f.test });
+    say(error ? hataMetni(error) : 'Ödeme ayarı kaydedildi'); setF({ id: '', key: '', salt: '', test: f.test }); yukle();
+  };
+  return (<div className="form" style={{ paddingTop: 0 }}>
+    <div className="bolge-b" style={{ padding: '10px 0 0' }}>Kartla ödeme (PayTR)</div>
+    <div className="kart kart-p kucuk">{!d ? 'Yükleniyor…' : d.acik ? <>Açık · mağaza {d.magaza} · {d.test ? 'deneme modu (gerçek para çekilmez)' : 'canlı mod'}</> : 'Kapalı. PayTR mağaza panelindeki Mağaza No, Mağaza Parola (merchant key) ve Mağaza Gizli Anahtar (merchant salt) bilgilerini gir.'}</div>
+    <label>Mağaza No<input value={f.id} onChange={(e) => setF({ ...f, id: e.target.value })} autoComplete="off" placeholder={d?.acik ? 'Değiştirmeyeceksen boş bırak' : ''} /></label>
+    <label>Mağaza Parola (merchant key)<input value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} autoComplete="off" type="password" placeholder={d?.acik ? 'Değiştirmeyeceksen boş bırak' : ''} /></label>
+    <label>Mağaza Gizli Anahtar (merchant salt)<input value={f.salt} onChange={(e) => setF({ ...f, salt: e.target.value })} autoComplete="off" type="password" placeholder={d?.acik ? 'Değiştirmeyeceksen boş bırak' : ''} /></label>
+    <div className="row" style={{ gap: 10 }} onClick={() => setF({ ...f, test: !f.test })}><input type="checkbox" checked={f.test} readOnly style={{ width: 20, height: 20 }} /><span>Deneme modu (gerçek para çekilmez)</span></div>
+    <div className="kart kart-p kucuk mut" style={{ wordBreak: 'break-all' }}>PayTR panelinde Bildirim URL'si olarak şunu gir: https://cwtexvsagifbbuiiyuou.supabase.co/functions/v1/paytr-bildirim</div>
+    <button className="btn tam" onClick={kaydet}>Kaydet</button>
   </div>);
 }
 
 function Gelir({ il }) {
   const [v] = useYukle(async () => {
     const ay = new Date(); ay.setDate(1); ay.setHours(0, 0, 0, 0);
-    const p = await q(sb.from('panolar').select('il,tutar,ana,durum,created_at').eq('durum', 'yayinda').gte('created_at', ay.toISOString()));
-    const top = {}; p.forEach((x) => { top[x.il] = (top[x.il] || 0) + Number(x.tutar); });
-    const bu = p.filter((x) => x.il === il);
-    return { top, tr: p.reduce((a, x) => a + Number(x.tutar), 0), pano: bu.filter((x) => !x.ana).reduce((a, x) => a + Number(x.tutar), 0), ana: bu.filter((x) => x.ana).reduce((a, x) => a + Number(x.tutar), 0) };
+    const [r, o] = await Promise.all([q(sb.from('reklamlar').select('il,tutar').eq('durum', 'odendi').gte('odendi_at', ay.toISOString())), q(sb.from('one_cikarmalar').select('il,tutar').eq('durum', 'odendi').gte('odendi_at', ay.toISOString()))]);
+    const top = {}; [...r, ...o].forEach((x) => { top[x.il] = (top[x.il] || 0) + Number(x.tutar); });
+    const t = (l) => l.reduce((a, x) => a + Number(x.tutar), 0);
+    return { top, tr: t(r) + t(o), pano: t(r.filter((x) => x.il === il)), one: t(o.filter((x) => x.il === il)) };
   }, [il]);
   if (!v) return <p className="pad mut">Yükleniyor…</p>;
   const iller = Object.entries(v.top).sort((a, b) => b[1] - a[1]);
   return (<>
     <div className="kpi">
-      <div><small>{IL[il].ad} · bu ay</small><b>{para(v.pano + v.ana)}</b><em>yayına alınan reklamlar</em></div>
+      <div><small>{IL[il].ad} · bu ay</small><b>{para(v.pano + v.one)}</b><em>ödenen reklam ve öne çıkarma</em></div>
       <div><small>Türkiye · bu ay</small><b>{para(v.tr)}</b><em>81 il</em></div>
     </div>
     <div className="kart kart-p col" style={{ margin: '12px 16px 0' }}>
-      <div className="row kucuk"><span className="grow">Reklam panoları</span><b>{para(v.pano)}</b></div>
-      <div className="row kucuk"><span className="grow">Ana ekran panosu</span><b>{para(v.ana)}</b></div>
+      <div className="row kucuk"><span className="grow">Reklam panosu</span><b>{para(v.pano)}</b></div>
+      <div className="row kucuk"><span className="grow">Öne çıkarma</span><b>{para(v.one)}</b></div>
     </div>
-    {iller.length > 0 && <><div className="bolge-b">İllere göre</div><div className="kart kart-p col" style={{ margin: '0 16px' }}>{iller.slice(0, 10).map(([k, g]) => <div key={k} className="row kucuk"><span className="plaka" style={{ fontSize: 9.5 }}>{k}</span><span className="grow">{IL[k].ad}</span><b>{para(g)}</b></div>)}</div></>}
+    {iller.length > 0 && <><div className="bolge-b">İllere göre</div><div className="kart kart-p col" style={{ margin: '0 16px' }}>{iller.slice(0, 10).map(([k, g]) => <div key={k} className="row kucuk"><span className="grow">{IL[k]?.ad}</span><b>{para(g)}</b></div>)}</div></>}
   </>);
 }
+

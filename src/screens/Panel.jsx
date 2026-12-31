@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { sb } from '../supabase.js';
 import { PanelCanli } from './PanelCanli.jsx';
+import { ReklamPanel } from './Reklam.jsx';
 import { useApp } from '../store.jsx';
 import { Ikon, Ust, Rozet, Sheet, Bos, Ornek } from '../ui.jsx';
 import { Art, Pic } from '../art.jsx';
@@ -19,10 +20,10 @@ export function panoDoluluk(s, il, gun) {
 
 export default function Panel(p) { return useApp().demo ? <PanelDemo {...p} /> : <PanelCanli {...p} />; }
 
-function PanelDemo() {
+function PanelDemo({ sekme }) {
   const { s, veri, git } = useApp();
   const [bid, setBid] = useState(veri.isletmeler[0].id);
-  const [t, setT] = useState('ozet');
+  const [t, setT] = useState(sekme || 'ozet');
   const b = veri.isletmeler.find((x) => x.id === bid);
   return (
     <div>
@@ -36,7 +37,7 @@ function PanelDemo() {
       {t === 'siparis' && <Siparisler b={b} />}
       {t === 'menu' && <MenuDuzen b={b} />}
       {t === 'kampanya' && <KampanyaOlustur b={b} />}
-      {t === 'reklam' && <ReklamVer b={b} />}
+      {t === 'reklam' && <div className="pad" style={{ paddingTop: 14 }}><ReklamPanel b={{ ...b, il: s.il }} /></div>}
       {t === 'vitrin' && <VitrinAyar b={b} />}
     </div>
   );

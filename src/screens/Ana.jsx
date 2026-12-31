@@ -5,6 +5,7 @@ import { Art, Pic } from '../art.jsx';
 import { MODUL, ANASAYFA_KISAYOL } from '../data/moduller.js';
 import { IL, ilde } from '../data/iller.js';
 import { tarihYaz, para, sureYaz } from '../data/ornek.js';
+import { BuyukPano } from './Reklam.jsx';
 
 export function aktifPanolar(s) {
   const bugun = new Date(); bugun.setHours(12);
@@ -25,16 +26,14 @@ export default function Ana() {
   const hik = hikayeListesi(s, veri, kullanici, isletme);
   const [q, setQ] = useState('');
   const benimHik = hik.filter((h) => h.benim);
-  const afisler = [
-    ...(veri.canli ? [] : aktifPanolar(s).map((p) => ({ id: p.id, pano: true, bid: p.bid, art: isletme(p.bid)?.art || 'dukkan', foto: p.foto, baslik: p.baslik, alt: isletme(p.bid)?.ad }))),
-    ...veri.afisler
-  ];
+  const afisler = veri.afisler.filter((a) => !a.pano); // reklamlar büyük panoda döner
   const sofra = veri.isletmeler.filter((b) => b.tur === 'sofra');
   return (
     <div>
       <div className="ana-ust">
         <button className="il-cip" onClick={() => git('ilsec')} aria-label="İl değiştir"><span className="plaka">{il.kod}</span><b>{il.ad}</b><Ikon ad="ChevronDown" size={16} color="var(--mut)" /></button>
         <div className="grow" />
+        <button className="ib" aria-label="İlin haritası" onClick={() => git('harita')}><Ikon ad="Map" size={19} /></button>
         <button className="ib" aria-label="Ara" onClick={() => git('ara', { q: '' })}><Ikon ad="Search" size={19} /></button>
         <button className="ib" aria-label="Bildirimler" onClick={() => git('bildirim')}><Ikon ad="Bell" size={19} /><span className="nokta">3</span></button>
       </div>
@@ -65,7 +64,7 @@ export default function Ana() {
         <button className="mod" onClick={() => git('tum')}><span className="mod-k" style={{ '--c': '#9aa3b8' }}><Ikon ad="LayoutGrid" size={22} /></span>Tümü{acik.length > kisayol.length && <Rozet renk="#9aa3b8">+{acik.length - kisayol.length}</Rozet>}</button>
       </div>
 
-      <AnaPano />
+      <BuyukPano />
       {afisler.length > 0 && <Karusel afisler={afisler} />}
 
       {veri.eczaneler.length > 0 && <Bolum baslik="Bu gece nöbetçi eczaneler" onTum={() => git('modul', { id: 'eczane' })}>
@@ -95,23 +94,6 @@ export default function Ana() {
       </Bolum>
       {!veri.canli && <p className="kucuk mut" style={{ textAlign: 'center', padding: '22px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>}
       {veri.canli && !veri.isletmeler.length && <div className="kart kart-p" style={{ margin: '22px 16px 0' }}><b>{il.ad} ekranı yeni açıldı</b><p className="kucuk mut" style={{ marginTop: 4 }}>İşletmeni ücretsiz ekle ya da ilk fotoğrafı sen paylaş.</p><div className="row" style={{ marginTop: 10, gap: 8 }}><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button><button className="btn ikinci kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button></div></div>}
-    </div>
-  );
-}
-
-// İlin tek büyük ana ekran reklamı (haftalık)
-function AnaPano() {
-  const { s, veri, git, isletme } = useApp();
-  const satilan = !veri.canli && (s.panolar[s.il] || []).find((p) => p.ana && p.durum === 'yayinda' && Date.now() < new Date(p.baslangic).getTime() + 7 * 864e5);
-  const p = satilan ? { ...satilan, art: isletme(satilan.bid)?.art, alt: isletme(satilan.bid)?.ad } : veri.anaPano;
-  if (!p) return null;
-  return (
-    <div style={{ padding: '18px 16px 0' }}>
-      <button className="afis anapano" style={{ width: '100%', maxWidth: 'none', height: 'auto', aspectRatio: '4 / 3.4' }} onClick={() => git('isletme', { id: p.bid })}>
-        <Pic src={p.foto} art={p.art} />
-        <div className="ets"><span className="reklam">Reklam</span>{p.ornek && <span className="ornek" style={{ background: 'rgba(0,0,0,.5)', color: '#ddd' }}>Örnek</span>}</div>
-        <div className="afis-m"><small>{p.alt}</small><b style={{ fontSize: 22 }}>{p.baslik}</b><span className="btn kucuk" style={{ marginTop: 10 }}>Vitrine git <Ikon ad="ArrowRight" size={15} /></span></div>
-      </button>
     </div>
   );
 }

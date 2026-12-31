@@ -9,7 +9,9 @@ import { para } from '../data/ornek.js';
 import { artOf, fotoYukle, siparisCevir, DURUM_SIRA } from '../canli.js';
 import { DURUMLAR } from './Isletme.jsx';
 import { fotoKucult } from './Sosyal.jsx';
-import { ReklamVer, yerel } from './Panel.jsx';
+import { yerel } from './Panel.jsx';
+import { ReklamPanel } from './Reklam.jsx';
+import { KonumSec } from './Harita.jsx';
 
 export const KATEGORILER = {
   sofra: ['Kebap', 'Pide', 'Pizza', 'Burger', 'Balık', 'Kahvaltı', 'Tatlı', 'Pastane', 'Fırın', 'Ev yemekleri', 'Döner', 'Diğer'],
@@ -22,10 +24,10 @@ const DURUM_AD = { bekliyor: ['Onay bekliyor', '#ffc94d'], onayli: ['Yayında', 
 
 const cevir = (b) => ({ ...b, ad: b.name, durum: b.status, art: artOf(b.category), foto: b.logo_url });
 
-export function PanelCanli() {
+export function PanelCanli({ sekme }) {
   const { uid, profil, isletmelerim, profilYukle, git, durum } = useApp();
   const [bid, setBid] = useState(null);
-  const [t, setT] = useState('ozet');
+  const [t, setT] = useState(sekme || 'ozet');
   const [yeni, setYeni] = useState(false);
   if (!uid) return (<div><Ust baslik="İşletme paneli" /><Bos ikon="Store" baslik="Önce giriş yap" metin="İşletmeni ya da ustalık hizmetini eklemek için hesabınla giriş yap." /><div className="pad"><button className="btn tam" onClick={() => git('giris')}>Giriş yap</button></div></div>);
   const liste = isletmelerim.map(cevir);
@@ -48,7 +50,7 @@ export function PanelCanli() {
       {t === 'siparis' && <Siparisler b={b} />}
       {t === 'menu' && <Menu b={b} />}
       {t === 'kampanya' && <Kampanya b={b} />}
-      {t === 'reklam' && <div className="pad" style={{ paddingTop: 14 }}><ReklamVer b={b} /></div>}
+      {t === 'reklam' && <div className="pad" style={{ paddingTop: 14 }}><ReklamPanel b={b} /></div>}
       {t === 'vitrin' && <Vitrin b={b} />}
       {t === 'yasal' && <Yasal b={b} />}
     </div>
@@ -57,7 +59,7 @@ export function PanelCanli() {
 
 function BizKur({ ilk, kapat, bitti, rol }) {
   const { s, uid, say, islemHata } = useApp();
-  const [f, setF] = useState({ tur: 'sofra', kategori: 'Kebap', ad: '', il: s.il, ilce: '', adres: '', tel: '', saat: '09:00 - 22:00', delivers: true, pickup: true, min: 150, ucret: 0 });
+  const [f, setF] = useState({ tur: 'sofra', kategori: 'Kebap', ad: '', il: s.il, ilce: '', adres: '', tel: '', saat: '09:00 - 22:00', delivers: true, pickup: true, min: 150, ucret: 0, lat: null, lng: null });
   const [yuk, setYuk] = useState(false);
   const d = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const kaydet = async () => {
@@ -66,7 +68,7 @@ function BizKur({ ilk, kapat, bitti, rol }) {
     setYuk(true);
     try {
       if (rol !== 'business') { const { error } = await sb.from('profiles').update({ role: 'business' }).eq('id', uid); if (error) throw error; }
-      const { data, error } = await sb.from('businesses').insert({ owner_id: uid, name: f.ad.trim(), tur: f.tur, category: f.kategori, il: f.il, ilce: f.ilce || null, address: f.adres.trim(), phone: f.tel.trim(), hours: f.saat, delivers: f.tur === 'sofra' && f.delivers, pickup: f.tur === 'sofra' && f.pickup, showcase_only: f.tur !== 'sofra', min_basket: +f.min || 0, delivery_fee: +f.ucret || 0 }).select('id').single();
+      const { data, error } = await sb.from('businesses').insert({ owner_id: uid, name: f.ad.trim(), tur: f.tur, category: f.kategori, il: f.il, ilce: f.ilce || null, address: f.adres.trim(), phone: f.tel.trim(), hours: f.saat, delivers: f.tur === 'sofra' && f.delivers, pickup: f.tur === 'sofra' && f.pickup, showcase_only: f.tur !== 'sofra', min_basket: +f.min || 0, delivery_fee: +f.ucret || 0, lat: f.lat, lng: f.lng }).select('id').single();
       if (error) throw error;
       say('Kaydın oluşturuldu. Şimdi yasal bilgilerini gir.');
       bitti(data.id);
@@ -81,6 +83,7 @@ function BizKur({ ilk, kapat, bitti, rol }) {
       <label>İl<select value={f.il} onChange={d('il')}>{Object.values(IL).sort((a, b) => a.ad.localeCompare(b.ad, 'tr')).map((i) => <option key={i.kod} value={i.kod}>{i.ad}</option>)}</select></label>
       <label>İlçe{ilceler(f.il).length ? <select value={f.ilce} onChange={d('ilce')}><option value="">Seç</option>{ilceler(f.il).map((x) => <option key={x}>{x}</option>)}</select> : <input value={f.ilce} onChange={d('ilce')} />}</label>
       {f.tur !== 'usta' && <label>Açık adres<input value={f.adres} onChange={d('adres')} /></label>}
+      {f.tur !== 'usta' && <KonumSec il={f.il} lat={f.lat} lng={f.lng} degisti={(p) => setF({ ...f, ...p })} />}
       <label>Telefon<input inputMode="tel" value={f.tel} onChange={d('tel')} placeholder="05xx xxx xx xx" /></label>
       <label>Çalışma saatleri<input value={f.saat} onChange={d('saat')} /></label>
       {f.tur === 'sofra' && <>
@@ -251,7 +254,7 @@ function Tarayici({ kapat }) {
 
 function Vitrin({ b }) {
   const { uid, say, profilYukle } = useApp();
-  const [f, setF] = useState({ name: b.name, tagline: b.tagline || '', about: b.about || '', phone: b.phone || '', address: b.address || '', hours: b.hours || '', ilce: b.ilce || '', delivers: !!b.delivers, pickup: !!b.pickup, min_basket: b.min_basket || 0, delivery_fee: b.delivery_fee || 0 });
+  const [f, setF] = useState({ name: b.name, tagline: b.tagline || '', about: b.about || '', phone: b.phone || '', address: b.address || '', hours: b.hours || '', ilce: b.ilce || '', delivers: !!b.delivers, pickup: !!b.pickup, min_basket: b.min_basket || 0, delivery_fee: b.delivery_fee || 0, lat: b.lat ?? null, lng: b.lng ?? null });
   const [foto, setFoto] = useState(null); const [yuk, setYuk] = useState(false);
   const d = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const kaydet = async () => {
@@ -269,6 +272,7 @@ function Vitrin({ b }) {
     <label>Hakkında<textarea rows={3} value={f.about} onChange={d('about')} /></label>
     <label>Telefon<input value={f.phone} onChange={d('phone')} /></label>
     <label>Adres<input value={f.address} onChange={d('address')} /></label>
+    {b.tur !== 'usta' && <KonumSec il={b.il} lat={f.lat} lng={f.lng} degisti={(p) => setF({ ...f, ...p })} />}
     <label>Çalışma saatleri<input value={f.hours} onChange={d('hours')} /></label>
     {b.tur === 'sofra' && <>
       <label className="row"><input type="checkbox" checked={f.delivers} onChange={d('delivers')} style={{ width: 'auto' }} /> Adrese teslim</label>
