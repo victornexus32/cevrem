@@ -70,6 +70,25 @@ export default function Ana() {
   );
 }
 
+// Takip önerisi: bu ilde paylaşım yapan ama takip etmediğin kişiler (ana sayfa ve Keşfet)
+export function KisiOnerileri({ baslik = 'Takip edebileceğin kişiler' }) {
+  const { s, veri, git, kullanici, islem } = useApp();
+  const benId = s.benId || 'ben';
+  const tum = [...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar];
+  const oneri = [...new Set(tum.map((p) => p.uid))].filter((id) => id && id !== benId && id !== 'ben' && !s.takip[id]).map((id) => kullanici(id)).filter(Boolean).slice(0, 12);
+  if (!oneri.length) return null;
+  return (<>
+
+        <div className="etiket pad" style={{ marginBottom: 8 }}>{baslik}</div>
+        <div className="hs" style={{ paddingBottom: 16 }}>{oneri.map((u) => (
+          <div key={u.id} className="kart" style={{ width: 132, padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <button onClick={() => git('profil', { id: u.id })}><Avatar u={u} size={56} /></button>
+            <b style={{ fontSize: 13, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.ad}</b>
+            <button className="btn kucuk tam" onClick={() => islem.takip(u.id)}>Takip et</button>
+          </div>))}</div>
+  </>);
+}
+
 // Ana sayfa akışı: yalnızca takip ettiğin kişilerin ve senin paylaşımların, en yeni üstte.
 function TakipAkisi() {
   const { s, veri, git, kullanici, islem } = useApp();
@@ -78,23 +97,13 @@ function TakipAkisi() {
   const zaman = (p) => p.t || Date.now() - (p.dk || 0) * 60000;
   const tum = [...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar].filter((p) => !(s.gizli || {})[p.id]);
   const akis = tum.filter((p) => p.uid === benId || p.uid === 'ben' || s.takip[p.uid]).sort((x, y) => zaman(y) - zaman(x)).slice(0, 40);
-  // takip önerisi: bu ilde paylaşım yapan ama takip etmediğin kişiler
-  const oneri = [...new Set(tum.map((p) => p.uid))].filter((id) => id && id !== benId && id !== 'ben' && !s.takip[id]).map((id) => kullanici(id)).filter(Boolean).slice(0, 10);
   return (
     <section style={{ marginTop: 24 }}>
       <div className="row pad" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
         <h2 style={{ fontSize: 20, letterSpacing: '-.02em' }}>Takip ettiklerin</h2>
         <button className="kucuk" style={{ color: 'var(--acc)', fontWeight: 700 }} onClick={() => git('paylas', { tur: 'gonderi' })}>Paylaş</button>
       </div>
-      {oneri.length > 0 && akis.length < 6 && <>
-        <div className="etiket pad" style={{ marginBottom: 8 }}>Takip edebileceğin kişiler</div>
-        <div className="hs" style={{ paddingBottom: 16 }}>{oneri.map((u) => (
-          <div key={u.id} className="kart" style={{ width: 132, padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
-            <button onClick={() => git('profil', { id: u.id })}><Avatar u={u} size={56} /></button>
-            <b style={{ fontSize: 13, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.ad}</b>
-            <button className="btn kucuk tam" onClick={() => islem.takip(u.id)}>Takip et</button>
-          </div>))}</div>
-      </>}
+      {akis.length < 6 && <KisiOnerileri />}
       {akis.length ? <>{akis.slice(0, kac).map((p) => <Gonderi key={p.id} p={p} />)}{akis.length > kac && <div className="pad" style={{ paddingBottom: 8 }}><button className="btn ikinci tam" onClick={() => setKac(kac + 10)}>Daha fazla paylaşım</button></div>}</>
         : <div className="kart kart-p row" style={{ margin: '0 16px', gap: 12 }}>
           <span className="yuv" style={{ color: 'var(--acc)' }}><Ikon ad="Users" size={18} /></span>
