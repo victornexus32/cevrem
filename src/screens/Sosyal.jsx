@@ -5,7 +5,7 @@ import { Pic } from '../art.jsx';
 import { IL, ilden } from '../data/iller.js';
 import { sureYaz, para } from '../data/ornek.js';
 import { sb } from '../supabase.js';
-import { hikayeListesi } from './Ana.jsx';
+import { hikayeListesi, KisiOnerileri } from './Ana.jsx';
 import { MesajlarCanli, SohbetCanli } from './Mesaj.jsx';
 
 const YASAK = ['salak', 'aptal', 'gerizekal', 'şerefsiz', 'serefsiz', 'öldürürüm', 'oldururum', 'geber', 'haysiyetsiz', 'ahmak', 'dangalak', 'pislik', 'it oğlu', 'yavşak'];
@@ -29,6 +29,7 @@ export function Kesfet() {
   return (
     <div>
       <Ust baslik="Keşfet" alt={`${ilden(IL[s.il].ad)} fotoğraflar ve check-in'ler`} sag={<div className="sekmeli" style={{ margin: 0, padding: 4 }}>{[['akis', 'Rows3'], ['izgara', 'Grid3x3']].map(([v, ik]) => <button key={v} style={{ padding: '8px 8px' }} className={g === v ? 'on' : ''} onClick={() => setG(v)} aria-label={v}><Ikon ad={ik} size={17} /></button>)}</div>} geriYok />
+      <div style={{ paddingTop: 12 }}><KisiOnerileri baslik="Tanıyabileceğin kişiler" /></div>
       {g === 'akis' ? l.map((p) => <Gonderi key={p.id} p={p} />) : <div className="kucukgrid">{l.map((p) => <IzgaraBtn key={p.id} p={p} />)}</div>}
       {!l.length && <Bos ikon="Camera" baslik="Henüz paylaşım yok" metin="Bu ilde ilk fotoğrafı sen paylaş." />}
     </div>
