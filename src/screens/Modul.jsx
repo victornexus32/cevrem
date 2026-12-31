@@ -41,7 +41,7 @@ function Vitrinler({ id, ad }) {
         <button key={b.id} className={'satir' + (b.sponsor ? ' one-cikan' : '')} onClick={() => git('isletme', { id: b.id })}>
           <div className="satir-g"><Pic src={b.foto} art={b.art} /></div>
           <div className="grow">
-            <div className="row" style={{ gap: 6 }}>{b.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}{b.acik != null && <span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span>}</div>
+            <div className="row" style={{ gap: 8 }}>{b.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}{b.acik != null && <span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span>}</div>
             <b>{b.ad}</b>
             <div className="m"><Puan p={b.puan} n={b.yorum} />{b.puan && <span className="ayrac" />}{b.kategori}{b.mesafe ? <><span className="ayrac" />{b.mesafe} km</> : b.ilce ? <><span className="ayrac" />{b.ilce}</> : null}</div>
             {id === 'sofra' && <div className="m">{b.teslimat ? `Adrese teslim${b.sure ? ' ' + b.sure : ''} · Min. ${para(b.min)}` : 'Yalnızca gel al'}</div>}
@@ -85,7 +85,7 @@ function Kariyer({ id, ad }) {
       <div className="liste">{l.map((x) => (
         <button key={x.id} className="satir" onClick={() => git('detay', { tur: 'kariyer', id: x.id })}>
           <div className="satir-g" style={{ width: 56, height: 56 }}><Pic src={x.foto} art={x.art} /></div>
-          <div className="grow"><b>{x.pozisyon}</b><div className="m">{x.firma} · {x.ilce}</div><div className="row" style={{ gap: 6, marginTop: 4 }}><Rozet renk="#7c8cff">{x.tip}</Rozet>{s.basvurular[x.id] && <Rozet renk="var(--ok)">Başvuruldu</Rozet>}</div></div>
+          <div className="grow"><b>{x.pozisyon}</b><div className="m">{x.firma} · {x.ilce}</div><div className="row" style={{ gap: 8, marginTop: 4 }}><Rozet renk="#7c8cff">{x.tip}</Rozet>{s.basvurular[x.id] && <Rozet renk="var(--ok)">Başvuruldu</Rozet>}</div></div>
           <span className="kucuk" style={{ fontWeight: 800 }}>{x.maas}</span>
         </button>))}</div>
     </div>
@@ -112,11 +112,11 @@ function Haberler({ id, ad }) {
         {l[0] && <button className="afis" style={{ width: '100%', maxWidth: 'none' }} onClick={() => git('detay', { tur: 'haber', id: l[0].id })}><Art kind={l[0].art} /><div className="ets"><Rozet renk="#4dd4ac">{l[0].kategori}</Rozet></div><div className="afis-m"><b>{l[0].baslik}</b><small>{l[0].kaynak} · {sureYaz(l[0].dk)} önce</small></div></button>}
         {l.slice(1).map((h) => (
           <button key={h.id} className="satir" onClick={() => git('detay', { tur: 'haber', id: h.id })}>
-            <div className="grow"><span className="kucuk" style={{ color: '#4dd4ac', fontWeight: 800 }}>{h.kategori}</span><b style={{ fontSize: 14.5 }}>{h.baslik}</b><div className="m">{h.kaynak} · {sureYaz(h.dk)} önce</div></div>
+            <div className="grow"><span className="kucuk" style={{ color: '#4dd4ac', fontWeight: 800 }}>{h.kategori}</span><b style={{ fontSize: 15 }}>{h.baslik}</b><div className="m">{h.kaynak} · {sureYaz(h.dk)} önce</div></div>
             <div className="satir-g" style={{ width: 64, height: 64 }}><Art kind={h.art} /></div>
           </button>))}
       </div>
-      <p className="kucuk mut pad" style={{ paddingTop: 14 }}>Haberler ilin yerel kaynaklarından kendiliğinden toplanır. Başlık ve kısa özet gösterilir, haberin tamamı kaynağın sitesinde açılır.</p>
+      <p className="kucuk mut pad" style={{ paddingTop: 16 }}>Haberler ilin yerel kaynaklarından kendiliğinden toplanır. Başlık ve kısa özet gösterilir, haberin tamamı kaynağın sitesinde açılır.</p>
     </div>
   );
 }
@@ -135,10 +135,10 @@ function Eczane({ id, ad }) {
     <div><UstM id={id} ad={ad} />
       {veri.eczaneler.length ? <div className="ecz-ust">
         <div className="row"><Rozet renk="#ff5c7a"><Ikon ad="Moon" size={11} />Nöbetçi eczaneler</Rozet><span className="grow" /><span className="kucuk" style={{ color: '#ffc2cf' }}>{tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</span></div>
-        <p style={{ margin: '10px 0 4px', fontSize: 13, color: '#ffd6df' }}>Nöbet sabah 08:00'de devredilir. Gece yarısından sonra da doğru liste gösterilir.</p>
+        <p style={{ margin: '8px 0 4px', fontSize: 13, color: '#ffd6df' }}>Nöbet sabah 08:00'de devredilir. Gece yarısından sonra da doğru liste gösterilir.</p>
         {l.slice(0, 3).map((e) => <EczSatir key={e.id} e={e} />)}
       </div> : <div className="ecz-ust"><div className="row"><Rozet renk="#ff5c7a"><Ikon ad="Moon" size={11} />Nöbetçi eczane</Rozet></div>
-        <p style={{ margin: '10px 0 10px', fontSize: 13.5, color: '#ffd6df' }}>Bu gecenin nöbet listesi için 184 SABİM'i arayabilirsin. Aşağıda ilindeki bütün eczaneler var.</p>
+        <p style={{ margin: '8px 0 8px', fontSize: 13, color: '#ffd6df' }}>Bu gecenin nöbet listesi için 184 SABİM'i arayabilirsin. Aşağıda ilindeki bütün eczaneler var.</p>
         <a className="btn kucuk" href="tel:184"><Ikon ad="Phone" size={15} />184'ü ara</a></div>}
       {veri.eczaneler.length > 3 && <><Ciplar liste={['Tümü', ...ilceler(s.il)]} deger={ilce} setDeger={setIlce} />
         <div className="liste">{l.slice(3).map((e) => <div key={e.id} className="satir" style={{ display: 'block' }}><EczSatir e={e} /></div>)}</div></>}
@@ -173,7 +173,7 @@ function Pazar({ id, ad }) {
       <div className="grid2" style={{ paddingTop: 4 }}>{l.map((x) => (
         <button key={x.id} className="kart" style={{ textAlign: 'left' }} onClick={() => git('detay', { tur: 'pazar', id: x.id })}>
           <div style={{ aspectRatio: '1', background: 'var(--kart2)' }}><Pic src={x.foto} art={x.art} style={{ width: '100%', height: '100%' }} /></div>
-          <div style={{ padding: 10 }}><b style={{ fontSize: 16 }}>{para(x.fiyat)}</b><div className="kucuk" style={{ lineHeight: 1.3, margin: '2px 0' }}>{x.baslik}</div><div className="kucuk mut">{x.ilce}</div></div>
+          <div style={{ padding: 8 }}><b style={{ fontSize: 16 }}>{para(x.fiyat)}</b><div className="kucuk" style={{ lineHeight: 1.3, margin: '2px 0' }}>{x.baslik}</div><div className="kucuk mut">{x.ilce}</div></div>
         </button>))}</div>
       <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Pazar'da ödeme uygulama dışında, alıcı ile satıcı arasında yapılır. Çevrem aracılık etmez ve ücret almaz.</p>
     </div>
@@ -191,7 +191,7 @@ function Usta({ id, ad }) {
         {alanlar.slice(0, 9).map((a) => { const u = veri.ustalar.find((x) => x.alan === a); return <button key={a} className="mod" onClick={() => setK(k === a ? 'Tümü' : a)}><span className="mod-k" style={{ '--c': k === a ? '#ff8a3d' : '#f4a261' }}><Ikon ad={u.ikon} size={22} /></span>{a}</button>; })}
       </div>
       {!l.length && <Bos ikon="Wrench" baslik="Bu ilde henüz usta yok" metin="Ustaysan ücretsiz kayıt olup kendini ekleyebilirsin." />}
-      <div className="liste" style={{ paddingTop: 10 }}>{l.map((u) => (
+      <div className="liste" style={{ paddingTop: 8 }}>{l.map((u) => (
         <div key={u.id} className={'satir' + (u.sponsor ? ' one-cikan' : '')}>
           <Avatar u={{ ad: u.ad, renk: '#f4a261' }} size={48} />
           <div className="grow">{u.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}<b style={{ display: 'block' }}>{u.ad}</b><div className="m">{u.alan}{u.ilce && ' · ' + u.ilce}</div>{u.puan && <div className="m"><Puan p={u.puan} /> · {u.is} iş</div>}</div>
@@ -208,9 +208,9 @@ function Kurumlar({ id, ad }) {
   return (
     <div><UstM id={id} ad={ad} />
       <div className="ecz-ust" style={{ background: 'linear-gradient(135deg,#123a52,#0b1d2b)', borderColor: 'rgba(142,202,230,.3)' }}>
-        <b>Acil ve kısa numaralar</b><p className="kucuk" style={{ color: '#bfe3f2', margin: '4px 0 6px' }}>Türkiye genelinde geçerlidir. Dokununca arar.</p>
+        <b>Acil ve kısa numaralar</b><p className="kucuk" style={{ color: '#bfe3f2', margin: '4px 0 8px' }}>Türkiye genelinde geçerlidir. Dokununca arar.</p>
         {ACIL_NUMARALAR.slice(0, 6).map(([no, a, alt]) => (
-          <a key={no} className="ecz-s" href={'tel:' + no}><span className="yuv" style={{ fontWeight: 800, fontSize: 14, width: 52 }}>{no}</span><div className="grow"><b style={{ fontSize: 14 }}>{a}</b><div className="kucuk" style={{ opacity: .75 }}>{alt}</div></div><Ikon ad="Phone" size={16} /></a>))}
+          <a key={no} className="ecz-s" href={'tel:' + no}><span className="yuv" style={{ fontWeight: 800, fontSize: 15, width: 52 }}>{no}</span><div className="grow"><b style={{ fontSize: 15 }}>{a}</b><div className="kucuk" style={{ opacity: .75 }}>{alt}</div></div><Ikon ad="Phone" size={16} /></a>))}
       </div>
       {veri.kurumlar.map((g) => (
         <section key={g.grup}><div className="bolge-b">{g.grup}</div>
@@ -258,7 +258,7 @@ function Ulasim({ id, ad }) {
     <div><UstM id={id} ad={ad} />
       {!veri.hatlar.length && <Bos ikon="Bus" baslik="Bu ilin hatları hazırlanıyor" metin="Hatlar her hafta açık veriden kendiliğinden güncellenir." />}
       {turler.length > 1 && <div className="row pad" style={{ gap: 8, overflowX: 'auto', paddingBottom: 4 }}>{turler.map((t) => (
-        <button key={t.k} className="cip" onClick={() => { setTur(t.k); setAc(null); }} style={{ display: 'flex', flex: 'none', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', ...(t.k === aktif?.k ? { background: t.renk, color: '#0b1220', borderColor: t.renk } : {}) }}>
+        <button key={t.k} className="cip" onClick={() => { setTur(t.k); setAc(null); }} style={{ display: 'flex', flex: 'none', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', ...(t.k === aktif?.k ? { background: t.renk, color: '#0b1220', borderColor: t.renk } : {}) }}>
           <Ikon ad={t.ikon} size={15} />{t.ad}<span style={{ opacity: .7, fontSize: 11 }}>{veri.hatlar.filter((h) => (h.tur || 'otobus') === t.k).length}</span></button>))}</div>}
       {veri.hatlar.length > 8 && <label className="ara"><Ikon ad="Search" size={16} color="var(--mut)" /><input value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Hat no, durak ya da semt ara" /></label>}
       <div className="liste">{liste.slice(0, 300).map((h) => { const n = sonraki(h); const tr = tarife(h); const renk = aktif.renk; return (
@@ -289,16 +289,25 @@ function HatDetay({ h, renk, tip }) {
   const saatler = gecmis ? tum.slice(gecmis) : tum; const siradaki = g === tip ? tum.find((t) => dkOf(t) >= dk) : null;
   return (
     <div className="kart-p" style={{ paddingTop: 0 }}>
+      {siradaki && (() => { const kalan = dkOf(siradaki) - dk; const sonraki = tum[tum.indexOf(siradaki) + 1]; return (
+        <div className="ortam" style={{ borderRadius: 18, padding: 16, marginBottom: 12, background: 'rgba(255,255,255,.03)', border: '1px solid var(--cizgi)' }}>
+          <div className="etiket">Sıradaki sefer{yon?.yon ? ' · ' + yon.yon : ''}</div>
+          <div className="row" style={{ alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 4 }}>
+            <div className="dev" style={{ fontSize: 48 }}>{kalan < 1 ? 'Şimdi' : kalan < 60 ? <>{kalan}<small>dk</small></> : siradaki}</div>
+            <div style={{ textAlign: 'right' }}><div className="deger">{siradaki}</div>{sonraki && <div className="etiket">sonra {sonraki}</div>}</div>
+          </div>
+          <div className="etiket" style={{ marginTop: 8 }}>Tarifeye göre; trafik ve gecikmeler gösterilmez.</div>
+        </div>); })()}
       {(h.calisma || h.isletmeci) && <div className="kucuk mut" style={{ marginBottom: 8 }}>{[h.calisma, h.isletmeci].filter(Boolean).join(' · ')}</div>}
-      {!!h.duraklar.length && <div className="col" style={{ gap: 0, margin: '4px 0 12px', maxHeight: 260, overflowY: 'auto' }}>{h.duraklar.map((d, i) => <div key={i} className="row" style={{ gap: 10, fontSize: 13.5 }}><span style={{ width: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}><i style={{ width: 2, height: 8, background: i ? renk : 'transparent' }} /><i style={{ width: 10, height: 10, borderRadius: 5, border: `2px solid ${renk}`, background: i === 0 || i === h.duraklar.length - 1 ? renk : 'var(--kart)' }} /><i style={{ width: 2, height: 8, background: i < h.duraklar.length - 1 ? renk : 'transparent' }} /></span>{d}</div>)}</div>}
+      {!!h.duraklar.length && <div className="col" style={{ gap: 0, margin: '4px 0 12px', maxHeight: 260, overflowY: 'auto' }}>{h.duraklar.map((d, i) => <div key={i} className="row" style={{ gap: 8, fontSize: 13 }}><span style={{ width: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}><i style={{ width: 2, height: 8, background: i ? renk : 'transparent' }} /><i style={{ width: 10, height: 10, borderRadius: 5, border: `2px solid ${renk}`, background: i === 0 || i === h.duraklar.length - 1 ? renk : 'var(--kart)' }} /><i style={{ width: 2, height: 8, background: i < h.duraklar.length - 1 ? renk : 'transparent' }} /></span>{d}</div>)}</div>}
       {!!tr.length && <>
-        {tr.length > 1 && <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{tr.map((x, i) => <button key={i} className="cip" onClick={() => setY(i)} style={i === y ? { background: renk, color: '#0b1220', borderColor: renk } : null}>{x.yon}</button>)}</div>}
-        <div className="row" style={{ gap: 6, marginBottom: 8 }}>{Object.keys(GUN_AD).filter((k) => yon?.gun[k]?.length).map((k) => <button key={k} className="cip" onClick={() => setG(k)} style={k === g ? { background: 'var(--ink)', color: 'var(--bg)' } : null}>{GUN_AD[k]}</button>)}</div>
-        {saatler.length ? <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{saatler.map((t) => <span key={t} className="cip" style={{ padding: '5px 9px', fontSize: 12, ...(t === siradaki ? { background: renk, color: '#06222b' } : {}) }}>{t}</span>)}</div>
+        {tr.length > 1 && <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>{tr.map((x, i) => <button key={i} className="cip" onClick={() => setY(i)} style={i === y ? { background: renk, color: '#0b1220', borderColor: renk } : null}>{x.yon}</button>)}</div>}
+        <div className="row" style={{ gap: 8, marginBottom: 8 }}>{Object.keys(GUN_AD).filter((k) => yon?.gun[k]?.length).map((k) => <button key={k} className="cip" onClick={() => setG(k)} style={k === g ? { background: 'var(--ink)', color: 'var(--bg)' } : null}>{GUN_AD[k]}</button>)}</div>
+        {saatler.length ? <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>{saatler.map((t) => <span key={t} className="cip" style={{ padding: '4px 8px', fontSize: 12, ...(t === siradaki ? { background: renk, color: '#06222b' } : {}) }}>{t}</span>)}</div>
           : <div className="kucuk mut">{tum.length ? 'Bugün için kalan sefer yok.' : 'Bu gün için sefer yok.'}</div>}
         {gecmis > 0 && <button className="kucuk" style={{ marginTop: 8, color: 'var(--mut)', background: 'none', border: 0, padding: 0 }} onClick={() => setHepsi(true)}>Geçmiş {gecmis} seferi de göster</button>}
       </>}
-      {h.kaynak && <a className="kucuk" style={{ display: 'inline-block', marginTop: 10, color: 'var(--mut)' }} href={h.kaynak} target="_blank" rel="noreferrer">Kaynak: {h.kaynakAd || 'açık veri'}</a>}
+      {h.kaynak && <a className="kucuk" style={{ display: 'inline-block', marginTop: 8, color: 'var(--mut)' }} href={h.kaynak} target="_blank" rel="noreferrer">Kaynak: {h.kaynakAd || 'açık veri'}</a>}
     </div>
   );
 }
@@ -373,7 +382,7 @@ function Anket({ id, ad }) {
         <div key={a.id} className="kart kart-p col">
           <b style={{ fontSize: 16 }}>{a.soru}</b>
           {a.secenek.map(([sec, n], i) => { const say2 = n + (oy === i && !veri.canli ? 1 : 0); const yuzde = Math.round((say2 / top) * 100); return (
-            <button key={sec} disabled={oy != null} onClick={() => islem.oy(a, i)} style={{ position: 'relative', textAlign: 'left', padding: '11px 12px', borderRadius: 12, border: '1px solid ' + (oy === i ? 'var(--acc)' : 'var(--cizgi2)'), overflow: 'hidden', opacity: 1 }}>
+            <button key={sec} disabled={oy != null} onClick={() => islem.oy(a, i)} style={{ position: 'relative', textAlign: 'left', padding: '12px 12px', borderRadius: 12, border: '1px solid ' + (oy === i ? 'var(--acc)' : 'var(--cizgi2)'), overflow: 'hidden', opacity: 1 }}>
               {oy != null && <span style={{ position: 'absolute', inset: 0, width: yuzde + '%', background: oy === i ? 'var(--accs)' : 'rgba(255,255,255,.05)' }} />}
               <span style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', fontWeight: 650 }}>{sec}{oy != null && <b>%{yuzde}</b>}</span>
             </button>); })}

@@ -9,10 +9,10 @@ export function Karsilama() {
   return (
     <div className="karsilama">
       <div className="bg"><SehirSahne /></div>
-      <div className="ic col" style={{ gap: 14 }}>
-        <span className="logo" style={{ fontSize: 26 }}>Çevre<i>m</i></span>
+      <div className="ic col" style={{ gap: 16 }}>
+        <span className="logo" style={{ fontSize: 28 }}>Çevre<i>m</i></span>
         <h1>İlindeki her şey, tek uygulamada.</h1>
-        <p className="mut" style={{ fontSize: 15.5 }}>Yemek siparişi, mekanlar, esnaf, kampanyalar, nöbetçi eczane, etkinlikler ve haberler. Komşularınla fotoğraf ve hikâye paylaş.</p>
+        <p className="mut" style={{ fontSize: 16 }}>Yemek siparişi, mekanlar, esnaf, kampanyalar, nöbetçi eczane, etkinlikler ve haberler. Komşularınla fotoğraf ve hikâye paylaş.</p>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           {['81 il', 'Her il ayrı', 'Fotoğraf ve hikâye'].map((t) => <span key={t} className="cip">{t}</span>)}
         </div>

@@ -73,7 +73,7 @@ function Iletisim({ bitti }) {
 
 export function YasalGovde({ id, p }) {
   const d = DOCS[id]; if (!d) return null;
-  return (<div className="col" style={{ gap: 10, fontSize: 14.5, lineHeight: 1.6 }}>
+  return (<div className="col" style={{ gap: 8, fontSize: 15, lineHeight: 1.6 }}>
     {d.body(p).map(([t, x], i) => t === 'h' ? <h3 key={i} style={{ fontSize: 16, marginTop: 8 }}>{x}</h3> : t === 'ul' ? <ul key={i} style={{ margin: 0, paddingLeft: 20 }}>{x.map((y, j) => <li key={j}>{y}</li>)}</ul> : <p key={i}>{x}</p>)}
   </div>);
 }
@@ -82,5 +82,5 @@ export function Yasal({ id }) {
   const { platform } = useApp();
   const d = DOCS[id];
   if (!d) return <div><Ust baslik="Yasal" /></div>;
-  return (<div><Ust baslik={d.title} /><div className="pad" style={{ paddingTop: 14 }}><YasalGovde id={id} p={platform} /></div><div style={{ height: 30 }} /></div>);
+  return (<div><Ust baslik={d.title} /><div className="pad" style={{ paddingTop: 16 }}><YasalGovde id={id} p={platform} /></div><div style={{ height: 30 }} /></div>);
 }

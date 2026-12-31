@@ -22,10 +22,10 @@ export function YonetimCanli() {
   return (
     <div>
       <Ust baslik="Yönetim paneli" alt="Her il ayrı yönetilir" />
-      <div className="pad" style={{ paddingTop: 10 }}>
+      <div className="pad" style={{ paddingTop: 8 }}>
         <select value={il} onChange={(e) => setIl(e.target.value)} aria-label="Yönetilen il">{ILLER.map((i) => <option key={i.kod} value={i.kod}>{i.kod} · {i.ad}</option>)}</select>
       </div>
-      <div className="hs ciplar" style={{ paddingTop: 12 }}>{sek.map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
+      <div className="hs ciplar" style={{ paddingTop: 12 }}>{sek.map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
       {t === 'genel' && <Genel il={il} />}
       {t === 'reklam' && <Reklamlar il={il} />}
       {t === 'isletme' && <Isletmeler il={il} />}
@@ -61,7 +61,7 @@ function Genel({ il }) {
       <div><small>Bugün yayında pano</small><b>{v.yayinda}</b><em>{v.bekle} talep bekliyor</em></div>
       <div><small>Açık şikâyet</small><b>{v.sik}</b><em>3'te otomatik gizleme</em></div>
     </div>
-    <p className="kucuk mut pad" style={{ paddingTop: 10 }}>Rakamlar canlı veritabanından okunur.</p>
+    <p className="kucuk mut pad" style={{ paddingTop: 8 }}>Rakamlar canlı veritabanından okunur.</p>
   </>);
 }
 
@@ -81,7 +81,7 @@ function Reklamlar({ il }) {
   const g = l.filter((x) => (f === 'bekleyen' ? x.durum === 'tutuldu' && !sure(x) : f === 'odendi' ? x.durum === 'odendi' : true));
   const D = { tutuldu: ['Ödeme bekliyor', '#5ec2ff'], odendi: ['Ödendi', 'var(--ok)'], iptal: ['İptal', 'var(--mut)'], iade: ['İade', 'var(--mut)'] };
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>İşletmeler takvimden gün ya da dönem seçip öder. Kartla ödeme açıkken ödeme kendiliğinden işlenir. Açık değilken ödemeyi aldığında "Ödendi" de; ödenmeyen yer süresi dolunca kendiliğinden boşalır.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>İşletmeler takvimden gün ya da dönem seçip öder. Kartla ödeme açıkken ödeme kendiliğinden işlenir. Açık değilken ödemeyi aldığında "Ödendi" de; ödenmeyen yer süresi dolunca kendiliğinden boşalır.</p>
     <div className="hs ciplar">{[['bekleyen', 'Ödeme bekleyen'], ['odendi', 'Ödenen'], ['hepsi', 'Tümü']].map(([v, a]) => <button key={v} className={'cip' + (f === v ? ' on' : '')} onClick={() => setF(v)}>{a}</button>)}</div>
     {g.length ? <div className="liste">{g.map((x) => { const [dA, dR] = sure(x) ? ['Süresi doldu', 'var(--mut)'] : D[x.durum] || D.tutuldu; return (
       <div key={x.tablo + x.id} className="kart kart-p col">
@@ -114,7 +114,7 @@ function Isletmeler({ il }) {
         <div className="kucuk mut">{b.ilce ? b.ilce + ' · ' : ''}{b.address} · {b.phone}</div>
         {b.y ? <div className="kucuk">{b.y.kind === 'sirket' ? 'Şirket' : 'Şahıs'}: {b.y.legal_name} · VKN/TC {b.y.tax_no} · {b.y.tax_office} VD · {b.y.email}</div> : <div className="kucuk" style={{ color: 'var(--bad)' }}>Yasal bilgiler girilmemiş, onaylanamaz.</div>}
         {b.one_until && new Date(b.one_until) > new Date() && <div className="kucuk" style={{ color: '#5ec2ff' }}>Öne çıkan · {tarihYaz(b.one_until)} tarihine kadar</div>}
-        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           {b.status !== 'onayli' && <button className="btn yesil kucuk" disabled={!b.y} onClick={() => durumYap(b, 'onayli')}>Onayla</button>}
           {b.status !== 'red' && <button className="btn ikinci kucuk" onClick={() => durumYap(b, 'red')}>Reddet</button>}
           {b.status === 'onayli' && <><button className="btn ikinci kucuk" onClick={() => one(b, 7)}>7 gün öne çıkar</button><button className="btn ikinci kucuk" onClick={() => one(b, 30)}>30 gün</button>{b.one_until && <button className="btn ikinci kucuk" onClick={() => one(b, 0)}>Kaldır</button>}</>}
@@ -129,12 +129,12 @@ function Sikayetler({ il }) {
   const coz = async (x, kaldir, askiya) => { const { error } = await sb.rpc('admin_resolve', { p_report: x.id, p_remove: kaldir, p_suspend: askiya, p_note: '' }); say(error ? hataMetni(error) : 'Karar kaydedildi'); yukle(); };
   if (!l) return <p className="pad mut">Yükleniyor…</p>;
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>Üç ayrı şikâyet alan içerik incelenene kadar kendiliğinden gizlenir. Çocuk güvenliği ve tehdit şikâyetleri en üstte gelir.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>Üç ayrı şikâyet alan içerik incelenene kadar kendiliğinden gizlenir. Çocuk güvenliği ve tehdit şikâyetleri en üstte gelir.</p>
     {l.length ? <div className="liste">{l.map((x) => (
       <div key={x.id} className="kart kart-p col">
         <div className="row"><Rozet renk="var(--bad)">{x.reason}</Rozet><span className="kucuk mut grow">{x.target_type} · {x.sahip || 'bilinmiyor'}</span><span className="kucuk mut">{x.adet} şikâyet</span></div>
         <div>{x.ozet}</div>{x.detail && <div className="kucuk mut">{x.detail}</div>}
-        <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <button className="btn ikinci kucuk" onClick={() => coz(x, true, false)}>İçeriği kaldır</button>
           <button className="btn ikinci kucuk" onClick={() => coz(x, true, true)}>Kaldır ve hesabı askıya al</button>
           <button className="btn ikinci kucuk" onClick={() => coz(x, false, false)}>Şikâyeti reddet</button>
@@ -191,7 +191,7 @@ function Haber({ il }) {
   const ac = async (k) => { await sb.from('haber_kaynaklari').update({ aktif: !k.aktif }).eq('id', k.id); yukle(); };
   const sil = async (k) => { await sb.from('haber_kaynaklari').delete().eq('id', k.id); yukle(); };
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>Sistem buradaki RSS akışlarını 30 dakikada bir okur. Uygulamada yalnızca başlık, kısa özet ve kaynağa bağlantı görünür; haberin tamamı ve fotoğrafları kopyalanmaz. Sitesinde RSS sunan ve kullanım şartları buna izin veren kaynakları ekle.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>Sistem buradaki RSS akışlarını 30 dakikada bir okur. Uygulamada yalnızca başlık, kısa özet ve kaynağa bağlantı görünür; haberin tamamı ve fotoğrafları kopyalanmaz. Sitesinde RSS sunan ve kullanım şartları buna izin veren kaynakları ekle.</p>
     <div className="liste">{(l || []).map((k) => <div key={k.id} className="satir"><span className="yuv" style={{ color: '#4dd4ac' }}><Ikon ad="Rss" size={18} /></span><div className="grow"><b>{k.ad}</b><div className="m">{k.son_hata ? 'Hata: ' + k.son_hata : k.son_okuma ? 'Son okuma ' + new Date(k.son_okuma).toLocaleString('tr-TR') : 'Henüz okunmadı'}</div></div>{k.resmi && <Rozet renk="#4dd4ac">Resmi</Rozet>}<button className={'anahtar' + (k.aktif ? ' on' : '')} aria-label="Açık" onClick={() => ac(k)} /><button className="ib" aria-label="Sil" onClick={() => sil(k)}><Ikon ad="Trash2" size={16} /></button></div>)}</div>
     {l && !l.length && <Bos ikon="Rss" baslik={`${IL[il].ad} için kaynak yok`} metin="Haberler bölümü kaynak eklenince dolar." />}
     <div className="form">
@@ -214,15 +214,15 @@ function Moduller({ il }) {
   const tas = (i, d) => { const y = [...l]; const j = i + d; if (j < 0 || j >= y.length) return; [y[i], y[j]] = [y[j], y[i]]; setL(y); };
   const kaydet = async (hepsi) => { if (await islem.ilAyar(hepsi ? ILLER.map((x) => x.kod) : [il], { moduller: l })) { say(hepsi ? '81 ile uygulandı' : 'Kaydedildi'); yukle(); } };
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>{l.filter((m) => m.acik).length}/{l.length} bölüm açık. İlk 14 açık bölüm ana sayfada kısayol olur.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>{l.filter((m) => m.acik).length}/{l.length} bölüm açık. İlk 14 açık bölüm ana sayfada kısayol olur.</p>
     <div className="liste">{l.map((m, i) => { const d = MODUL[m.id]; return (
       <div key={m.id} className="satir" style={{ opacity: m.acik ? 1 : 0.55 }}>
         <div className="col" style={{ gap: 2 }}><button aria-label="Yukarı" onClick={() => tas(i, -1)}><Ikon ad="ChevronUp" size={17} /></button><button aria-label="Aşağı" onClick={() => tas(i, 1)}><Ikon ad="ChevronDown" size={17} /></button></div>
         <span className="mod-k" style={{ '--c': d.renk, width: 42, height: 42, borderRadius: 14 }}><Ikon ad={d.ikon} size={19} /></span>
-        <div className="grow"><input value={m.ad} onChange={(e) => setL(l.map((x) => (x.id === m.id ? { ...x, ad: e.target.value } : x)))} aria-label="Görünen ad" style={{ padding: '7px 10px', fontSize: 14 }} /></div>
+        <div className="grow"><input value={m.ad} onChange={(e) => setL(l.map((x) => (x.id === m.id ? { ...x, ad: e.target.value } : x)))} aria-label="Görünen ad" style={{ padding: '8px 8px', fontSize: 15 }} /></div>
         <button className={'anahtar' + (m.acik ? ' on' : '')} aria-label={m.acik ? 'Kapat' : 'Aç'} onClick={() => setL(l.map((x) => (x.id === m.id ? { ...x, acik: !x.acik } : x)))} />
       </div>); })}</div>
-    <div className="pad row" style={{ paddingTop: 14, gap: 8 }}>
+    <div className="pad row" style={{ paddingTop: 16, gap: 8 }}>
       <button className="btn ikinci kucuk grow" onClick={() => setL(varsayilanModuller())}>Varsayılan</button>
       <button className="btn ikinci kucuk grow" onClick={() => kaydet(true)}>81 ile uygula</button>
       <button className="btn kucuk grow" onClick={() => kaydet(false)}>Kaydet</button>
@@ -259,12 +259,12 @@ function OdemeAyar() {
     say(error ? hataMetni(error) : 'Ödeme ayarı kaydedildi'); setF({ id: '', key: '', salt: '', test: f.test }); yukle();
   };
   return (<div className="form" style={{ paddingTop: 0 }}>
-    <div className="bolge-b" style={{ padding: '10px 0 0' }}>Kartla ödeme (PayTR)</div>
+    <div className="bolge-b" style={{ padding: '8px 0 0' }}>Kartla ödeme (PayTR)</div>
     <div className="kart kart-p kucuk">{!d ? 'Yükleniyor…' : d.acik ? <>Açık · mağaza {d.magaza} · {d.test ? 'deneme modu (gerçek para çekilmez)' : 'canlı mod'}</> : 'Kapalı. PayTR mağaza panelindeki Mağaza No, Mağaza Parola (merchant key) ve Mağaza Gizli Anahtar (merchant salt) bilgilerini gir.'}</div>
     <label>Mağaza No<input value={f.id} onChange={(e) => setF({ ...f, id: e.target.value })} autoComplete="off" placeholder={d?.acik ? 'Değiştirmeyeceksen boş bırak' : ''} /></label>
     <label>Mağaza Parola (merchant key)<input value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} autoComplete="off" type="password" placeholder={d?.acik ? 'Değiştirmeyeceksen boş bırak' : ''} /></label>
     <label>Mağaza Gizli Anahtar (merchant salt)<input value={f.salt} onChange={(e) => setF({ ...f, salt: e.target.value })} autoComplete="off" type="password" placeholder={d?.acik ? 'Değiştirmeyeceksen boş bırak' : ''} /></label>
-    <div className="row" style={{ gap: 10 }} onClick={() => setF({ ...f, test: !f.test })}><input type="checkbox" checked={f.test} readOnly style={{ width: 20, height: 20 }} /><span>Deneme modu (gerçek para çekilmez)</span></div>
+    <div className="row" style={{ gap: 8 }} onClick={() => setF({ ...f, test: !f.test })}><input type="checkbox" checked={f.test} readOnly style={{ width: 20, height: 20 }} /><span>Deneme modu (gerçek para çekilmez)</span></div>
     <div className="kart kart-p kucuk mut" style={{ wordBreak: 'break-all' }}>PayTR panelinde Bildirim URL'si olarak şunu gir: https://cwtexvsagifbbuiiyuou.supabase.co/functions/v1/paytr-bildirim</div>
     <button className="btn tam" onClick={kaydet}>Kaydet</button>
   </div>);

@@ -113,7 +113,7 @@ export async function benimVerim(uid) {
 }
 
 export function siparisCevir(o) {
-  return { id: o.id, no: o.order_no, canli: true, bid: o.business_id, kalem: (o.items || []).map((i) => ({ ad: i.name, adet: i.qty, fiyat: Number(i.price) })), toplam: Number(o.total), adres: o.address, tel: o.contact_phone, not: o.note, odeme: o.pay === 'nakit' ? 'nakit' : 'kart', t: new Date(o.created_at).getTime(), durum: Math.max(0, DURUM_SIRA.indexOf(o.status)), iptal: o.status === 'iptal', isletmeAd: o.seller?.name };
+  return { id: o.id, no: o.order_no, canli: true, bid: o.business_id, kalem: (o.items || []).map((i) => ({ ad: i.name, adet: i.qty, fiyat: Number(i.price) })), toplam: Number(o.total), adres: o.address, tel: o.contact_phone, not: o.note, odeme: o.pay === 'nakit' ? 'nakit' : 'kart', mod: o.mode || 'adres', t: new Date(o.created_at).getTime(), durum: Math.max(0, DURUM_SIRA.indexOf(o.status)), iptal: o.status === 'iptal', isletmeAd: o.seller?.name };
 }
 
 export async function fotoYukle(dataUrl, uid) {

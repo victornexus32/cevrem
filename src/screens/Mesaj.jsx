@@ -46,9 +46,9 @@ export function SohbetCanli() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
       <Ust baslik={ekran.ad || 'Sohbet'} alt="Hakaret, tehdit ve kişisel bilgi isteyen mesajlar engellenir" sag={<button className="ib" aria-label="Seçenekler" onClick={() => setMenu(true)}><Ikon ad="Ellipsis" size={18} /></button>} />
-      <div className="pad col grow" style={{ paddingTop: 14, gap: 8 }}>
+      <div className="pad col grow" style={{ paddingTop: 16, gap: 8 }}>
         {!l.length && <p className="kucuk mut" style={{ textAlign: 'center' }}>{ekran.ad} ile ilk mesajını yaz.</p>}
-        {l.map((m) => { const ben = m.sender_id === uid; return <div key={m.id} style={{ alignSelf: ben ? 'flex-end' : 'flex-start', maxWidth: '78%', background: ben ? 'linear-gradient(135deg,#ff8a3d,#ff6a4d)' : 'var(--kart2)', padding: '9px 13px', borderRadius: 18, borderBottomRightRadius: ben ? 6 : 18 }}>{m.text}</div>; })}
+        {l.map((m) => { const ben = m.sender_id === uid; return <div key={m.id} style={{ alignSelf: ben ? 'flex-end' : 'flex-start', maxWidth: '78%', background: ben ? 'linear-gradient(135deg,#ff8a3d,#ff6a4d)' : 'var(--kart2)', padding: '8px 12px', borderRadius: 18, borderBottomRightRadius: ben ? 6 : 18 }}>{m.text}</div>; })}
         <div ref={son} />
       </div>
       <form className="alt-bar row" onSubmit={gonder}><input value={t} onChange={(e) => setT(e.target.value)} placeholder="Mesaj yaz…" aria-label="Mesaj" maxLength={1000} /><button className="ib" style={{ background: 'var(--acc)' }} aria-label="Gönder"><Ikon ad="ArrowUp" size={19} color="#fff" /></button></form>

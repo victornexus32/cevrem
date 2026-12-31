@@ -28,16 +28,16 @@ function PanelDemo({ sekme }) {
   return (
     <div>
       <Ust baslik="İşletme paneli" alt={b.ad} />
-      <div className="pad" style={{ paddingTop: 10 }}>
+      <div className="pad" style={{ paddingTop: 8 }}>
         <label className="kucuk mut">Önizlemede görüntülenen işletme
-          <select value={bid} onChange={(e) => setBid(e.target.value)} style={{ marginTop: 6 }}>{veri.isletmeler.map((x) => <option key={x.id} value={x.id}>{x.ad} · {MODUL[x.tur].ad}</option>)}</select></label>
+          <select value={bid} onChange={(e) => setBid(e.target.value)} style={{ marginTop: 8 }}>{veri.isletmeler.map((x) => <option key={x.id} value={x.id}>{x.ad} · {MODUL[x.tur].ad}</option>)}</select></label>
       </div>
-      <div className="hs ciplar" style={{ paddingTop: 12 }}>{[['ozet', 'Özet', 'LayoutDashboard'], ['siparis', 'Siparişler', 'ClipboardList'], ['menu', b.tur === 'firma' ? 'Hizmetler' : 'Menü', 'BookOpen'], ['kampanya', 'Kampanya', 'TicketPercent'], ['reklam', 'Reklam ver', 'Megaphone'], ['vitrin', 'Vitrin', 'Store']].map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
+      <div className="hs ciplar" style={{ paddingTop: 12 }}>{[['ozet', 'Özet', 'LayoutDashboard'], ['siparis', 'Siparişler', 'ClipboardList'], ['menu', b.tur === 'firma' ? 'Hizmetler' : 'Menü', 'BookOpen'], ['kampanya', 'Kampanya', 'TicketPercent'], ['reklam', 'Reklam ver', 'Megaphone'], ['vitrin', 'Vitrin', 'Store']].map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
       {t === 'ozet' && <Ozet b={b} />}
       {t === 'siparis' && <Siparisler b={b} />}
       {t === 'menu' && <MenuDuzen b={b} />}
       {t === 'kampanya' && <KampanyaOlustur b={b} />}
-      {t === 'reklam' && <div className="pad" style={{ paddingTop: 14 }}><ReklamPanel b={{ ...b, il: s.il }} /></div>}
+      {t === 'reklam' && <div className="pad" style={{ paddingTop: 16 }}><ReklamPanel b={{ ...b, il: s.il }} /></div>}
       {t === 'vitrin' && <VitrinAyar b={b} />}
     </div>
   );
@@ -56,9 +56,9 @@ function Ozet({ b }) {
       <div><small>Takipçi</small><b>{312 + (s.takip[b.id] ? 1 : 0)}</b><em>+21</em></div>
     </div>
     <div className="kart kart-p" style={{ margin: '12px 16px 0' }}>
-      <b>Haftalık vitrin ziyareti</b><div className="cubuk" style={{ marginTop: 14, marginBottom: 22 }}>{veri.map((v, i) => <div key={i} style={{ height: (v / 120) * 100 + '%' }}><span>{gunler[i]}</span></div>)}</div>
+      <b>Haftalık vitrin ziyareti</b><div className="cubuk" style={{ marginTop: 16, marginBottom: 24 }}>{veri.map((v, i) => <div key={i} style={{ height: (v / 120) * 100 + '%' }}><span>{gunler[i]}</span></div>)}</div>
     </div>
-    <p className="kucuk mut pad" style={{ paddingTop: 10 }}>Rakamlar önizleme için örnektir.</p>
+    <p className="kucuk mut pad" style={{ paddingTop: 8 }}>Rakamlar önizleme için örnektir.</p>
   </>);
 }
 
@@ -90,7 +90,7 @@ function MenuDuzen({ b }) {
       <div key={m.id} className="urun"><div className="grow"><b>{m.ad}</b><div className="kucuk mut">{para(m.fiyat)}</div></div>
         <span className="kucuk mut">{kapali[m.id] ? 'Tükendi' : 'Satışta'}</span>
         <button className={'anahtar' + (kapali[m.id] ? '' : ' on')} aria-label="Satış durumu" onClick={() => set((o) => ({ stok: { ...(o.stok || {}), [m.id]: !kapali[m.id] } }))} /></div>))}
-    <button className="btn ikinci tam" style={{ marginTop: 14 }} onClick={() => say('Önizlemede ürün ekleme kapalı')}><Ikon ad="Plus" size={16} />Ürün ekle</button>
+    <button className="btn ikinci tam" style={{ marginTop: 16 }} onClick={() => say('Önizlemede ürün ekleme kapalı')}><Ikon ad="Plus" size={16} />Ürün ekle</button>
   </div>);
 }
 
