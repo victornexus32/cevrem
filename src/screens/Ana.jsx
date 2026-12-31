@@ -6,6 +6,7 @@ import { MODUL, ANASAYFA_KISAYOL } from '../data/moduller.js';
 import { IL, ilde } from '../data/iller.js';
 import { tarihYaz, para, sureYaz } from '../data/ornek.js';
 import { BuyukPano } from './Reklam.jsx';
+import { Gonderi } from './Sosyal.jsx';
 
 export function aktifPanolar(s) {
   const bugun = new Date(); bugun.setHours(12);
@@ -26,8 +27,6 @@ export default function Ana() {
   const hik = hikayeListesi(s, veri, kullanici, isletme);
   const [q, setQ] = useState('');
   const benimHik = hik.filter((h) => h.benim);
-  const afisler = veri.afisler.filter((a) => !a.pano); // reklamlar büyük panoda döner
-  const sofra = veri.isletmeler.filter((b) => b.tur === 'sofra');
   return (
     <div>
       <div className="ana-ust">
@@ -65,36 +64,40 @@ export default function Ana() {
       </div>
 
       <BuyukPano />
-      {afisler.length > 0 && <Karusel afisler={afisler} />}
-
-      {veri.eczaneler.length > 0 && <Bolum baslik="Bu gece nöbetçi eczaneler" onTum={() => git('modul', { id: 'eczane' })}>
-        <div className="liste">{veri.eczaneler.slice(0, 2).map((e) => (
-          <div key={e.id} className="satir"><span className="yuv" style={{ background: 'rgba(46,229,157,.12)', color: 'var(--ok)' }}><Ikon ad="Cross" size={20} /></span>
-            <div className="grow"><b>{e.ad}</b><div className="m">{e.ilce}{e.mesafe ? ` · ${e.mesafe} km` : ''}</div></div>
-            <a className="ib" href={'tel:' + e.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={17} /></a></div>))}
-        </div>
-      </Bolum>}
-
-      {veri.kampanyalar.length > 0 && <Bolum baslik="Öne çıkan kampanyalar" onTum={() => git('modul', { id: 'kampanya' })}>
-        <div className="hs">{veri.kampanyalar.slice(0, 6).map((k) => <KampanyaKart key={k.id} k={k} genis />)}</div>
-      </Bolum>}
-
-      {sofra.length > 0 && <Bolum baslik="Sofra'da bugün" onTum={() => git('modul', { id: 'sofra' })}>
-        <div className="hs">{sofra.slice(0, 10).map((b) => <VitrinKart key={b.id} b={b} />)}</div>
-      </Bolum>}
-
-      {veri.etkinlikler.length > 0 && <Bolum baslik="Bu hafta etkinlikler" onTum={() => git('modul', { id: 'etkinlik' })}>
-        <div className="liste">{veri.etkinlikler.slice(0, 3).map((e) => <EtkinlikSatir key={e.id} e={e} />)}</div>
-      </Bolum>}
-
-      <Bolum baslik="Komşulardan" onTum={() => git('kesfet')}>
-        <div className="kucukgrid" style={{ padding: '0 16px', gap: 4 }}>
-          {[...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar].slice(0, 6).map((p) => <button key={p.id} style={{ borderRadius: 12 }} onClick={() => git('post', { id: p.id })}><Pic src={p.foto} art={p.art} /></button>)}
-        </div>
-      </Bolum>
-      {!veri.canli && <p className="kucuk mut" style={{ textAlign: 'center', padding: '24px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>}
-      {veri.canli && !veri.isletmeler.length && <div className="kart kart-p" style={{ margin: '24px 16px 0' }}><b>{il.ad} ekranı yeni açıldı</b><p className="kucuk mut" style={{ marginTop: 4 }}>İşletmeni ücretsiz ekle ya da ilk fotoğrafı sen paylaş.</p><div className="row" style={{ marginTop: 8, gap: 8 }}><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button><button className="btn ikinci kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button></div></div>}
+      <TakipAkisi />
     </div>
+  );
+}
+
+// Ana sayfa akışı: yalnızca takip ettiğin kişilerin ve senin paylaşımların, en yeni üstte.
+function TakipAkisi() {
+  const { s, veri, git, kullanici, islem } = useApp();
+  const benId = s.benId || 'ben';
+  const zaman = (p) => p.t || Date.now() - (p.dk || 0) * 60000;
+  const tum = [...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar].filter((p) => !(s.gizli || {})[p.id]);
+  const akis = tum.filter((p) => p.uid === benId || p.uid === 'ben' || s.takip[p.uid]).sort((x, y) => zaman(y) - zaman(x)).slice(0, 40);
+  // takip önerisi: bu ilde paylaşım yapan ama takip etmediğin kişiler
+  const oneri = [...new Set(tum.map((p) => p.uid))].filter((id) => id && id !== benId && id !== 'ben' && !s.takip[id]).map((id) => kullanici(id)).filter(Boolean).slice(0, 10);
+  return (
+    <section style={{ marginTop: 24 }}>
+      <div className="row pad" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
+        <h2 style={{ fontSize: 20, letterSpacing: '-.02em' }}>Takip ettiklerin</h2>
+        <button className="kucuk" style={{ color: 'var(--acc)', fontWeight: 700 }} onClick={() => git('paylas', { tur: 'gonderi' })}>Paylaş</button>
+      </div>
+      {oneri.length > 0 && akis.length < 6 && <>
+        <div className="etiket pad" style={{ marginBottom: 8 }}>Takip edebileceğin kişiler</div>
+        <div className="hs" style={{ paddingBottom: 16 }}>{oneri.map((u) => (
+          <div key={u.id} className="kart" style={{ width: 132, padding: 12, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <button onClick={() => git('profil', { id: u.id })}><Avatar u={u} size={56} /></button>
+            <b style={{ fontSize: 13, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.ad}</b>
+            <button className="btn kucuk tam" onClick={() => islem.takip(u.id)}>Takip et</button>
+          </div>))}</div>
+      </>}
+      {akis.length ? akis.map((p) => <Gonderi key={p.id} p={p} />)
+        : <Bos ikon="Users" baslik="Akışın boş" metin="Takip ettiğin kişilerin fotoğrafları burada görünür. Birini takip et ya da ilk fotoğrafını paylaş.">
+          <button className="btn" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button>
+        </Bos>}
+    </section>
   );
 }
 
@@ -108,29 +111,6 @@ export function ModulBtn({ m }) {
       {d.rozet && <Rozet renk={d.renk}>{d.rozet}</Rozet>}
     </button>
   );
-}
-
-function Karusel({ afisler }) {
-  const { git } = useApp();
-  const ref = useRef(); const [i, setI] = useState(0);
-  useEffect(() => {
-    const el = ref.current; if (!el) return;
-    const t = setInterval(() => { const n = (i + 1) % afisler.length; el.scrollTo({ left: el.children[n]?.offsetLeft - 16, behavior: 'smooth' }); }, 5000);
-    return () => clearInterval(t);
-  }, [i, afisler.length]);
-  const ac = (a) => (a.bid ? git('isletme', { id: a.bid }) : a.haber ? git('detay', { tur: 'haber', id: a.haber }) : a.etkinlik ? git('detay', { tur: 'etkinlik', id: a.etkinlik }) : null);
-  return (<>
-    <div className="hs karusel" ref={ref} onScroll={(e) => { const w = e.currentTarget.children[0]?.offsetWidth + 12; setI(Math.round(e.currentTarget.scrollLeft / w)); }}>
-      {afisler.map((a) => (
-        <button key={a.id} className="afis" onClick={() => ac(a)}>
-          <Pic src={a.foto} art={a.art} />
-          <div className="ets">{a.pano ? <span className="reklam">Reklam</span> : <Rozet renk="#fff">{a.alt}</Rozet>}</div>
-          <div className="afis-m"><b>{a.baslik}</b>{a.pano && <small>{a.alt}</small>}</div>
-        </button>
-      ))}
-    </div>
-    <div className="noktalar">{afisler.map((a, j) => <i key={a.id} className={j === i ? 'on' : ''} />)}</div>
-  </>);
 }
 
 export function KampanyaKart({ k, genis }) {
