@@ -303,6 +303,17 @@ export function Art({ kind = 'dukkan', className, style, label }) {
   return (
     <svg className={className} style={style} viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label || ''}>
       {f(u)}
+      {/* gerçekçilik katmanı: anahtar ışık, ortam gölgesi (kenar kararması), ince doku taneciği */}
+      <defs>
+        <radialGradient id={u + 'L'} cx="28%" cy="18%" r="85%"><stop offset="0" stopColor="#fff4e0" stopOpacity=".28" /><stop offset=".55" stopColor="#fff4e0" stopOpacity="0" /></radialGradient>
+        <radialGradient id={u + 'V'} cx="50%" cy="45%" r="75%"><stop offset=".55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".5" /></radialGradient>
+        <linearGradient id={u + 'Z'} x1="0" y1="0" x2="0" y2="1"><stop offset=".6" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".28" /></linearGradient>
+        <filter id={u + 'N'} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .09 0" /></filter>
+      </defs>
+      <rect width="400" height="300" fill={`url(#${u}L)`} style={{ mixBlendMode: 'soft-light' }} />
+      <rect width="400" height="300" fill={`url(#${u}Z)`} />
+      <rect width="400" height="300" fill={`url(#${u}V)`} />
+      <rect width="400" height="300" filter={`url(#${u}N)`} style={{ mixBlendMode: 'overlay' }} />
     </svg>
   );
 }

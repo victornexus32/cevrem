@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { sb } from '../supabase.js';
 import { useApp } from '../store.jsx';
 import { Ikon, Ust, Rozet, Puan, Ciplar, Ara, Bos, Avatar, Ornek, Sheet } from '../ui.jsx';
 import { Art, Pic } from '../art.jsx';
@@ -118,22 +119,34 @@ function Haberler({ id, ad }) {
 }
 
 function Eczane({ id, ad }) {
-  const { veri, s } = useApp();
+  const { veri, s, demo } = useApp();
   const [ilce, setIlce] = useState('Tümü');
+  const [tum, setTum] = useState(null); const [ara, setAra] = useState('');
+  useEffect(() => { if (demo) return; sb.from('eczaneler').select('id,ad,ilce,adres,telefon,lat,lng').eq('il', s.il).order('ad').limit(3000).then(({ data }) => setTum((data || []).map((e) => ({ id: e.id, ad: e.ad, ilce: e.ilce || '', adres: e.adres || '', tel: e.telefon || '', lat: e.lat, lng: e.lng })))); }, [s.il, demo]);
   const l = veri.eczaneler.filter((e) => ilce === 'Tümü' || e.ilce === ilce);
   const saat = new Date().getHours();
   const tarih = new Date(); if (saat < 8) tarih.setDate(tarih.getDate() - 1);
-  if (!veri.eczaneler.length) return (<div><UstM id={id} ad={ad} /><Bos ikon="Cross" baslik="Bugünün nöbet listesi henüz eklenmedi" metin="Nöbetçi eczaneyi il eczacı odasının sitesinden ya da 184 SABİM'i arayarak öğrenebilirsin."><a className="btn kucuk" href="tel:184">184'ü ara</a></Bos></div>);
+  const kucuk = (x) => x.toLocaleLowerCase('tr-TR');
+  const tumL = (tum || []).filter((e) => !ara || kucuk(e.ad + ' ' + e.adres + ' ' + e.ilce).includes(kucuk(ara)));
   return (
     <div><UstM id={id} ad={ad} />
-      <div className="ecz-ust">
+      {veri.eczaneler.length ? <div className="ecz-ust">
         <div className="row"><Rozet renk="#ff5c7a"><Ikon ad="Moon" size={11} />Nöbetçi eczaneler</Rozet><span className="grow" /><span className="kucuk" style={{ color: '#ffc2cf' }}>{tarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })}</span></div>
         <p style={{ margin: '10px 0 4px', fontSize: 13, color: '#ffd6df' }}>Nöbet sabah 08:00'de devredilir. Gece yarısından sonra da doğru liste gösterilir.</p>
         {l.slice(0, 3).map((e) => <EczSatir key={e.id} e={e} />)}
-      </div>
-      <Ciplar liste={['Tümü', ...ilceler(s.il)]} deger={ilce} setDeger={setIlce} />
-      <div className="liste">{l.slice(3).map((e) => <div key={e.id} className="satir" style={{ display: 'block' }}><EczSatir e={e} /></div>)}</div>
-      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Liste her gün eczacı odasının yayımladığı nöbet listesinden alınır. <Ornek /></p>
+      </div> : <div className="ecz-ust"><div className="row"><Rozet renk="#ff5c7a"><Ikon ad="Moon" size={11} />Nöbetçi eczane</Rozet></div>
+        <p style={{ margin: '10px 0 10px', fontSize: 13.5, color: '#ffd6df' }}>Bu gecenin nöbet listesi için 184 SABİM'i arayabilirsin. Aşağıda ilindeki bütün eczaneler var.</p>
+        <a className="btn kucuk" href="tel:184"><Ikon ad="Phone" size={15} />184'ü ara</a></div>}
+      {veri.eczaneler.length > 3 && <><Ciplar liste={['Tümü', ...ilceler(s.il)]} deger={ilce} setDeger={setIlce} />
+        <div className="liste">{l.slice(3).map((e) => <div key={e.id} className="satir" style={{ display: 'block' }}><EczSatir e={e} /></div>)}</div></>}
+      {!demo && <>
+        <div className="bolge-b">Tüm eczaneler{tum ? ` · ${tum.length}` : ''}</div>
+        <div className="pad" style={{ paddingBottom: 8 }}><input value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Eczane adı, mahalle ya da ilçe ara" /></div>
+        {tum === null ? <p className="pad mut">Yükleniyor…</p> : !tum.length ? <Bos ikon="Cross" baslik="Bu ilin eczane listesi hazırlanıyor" metin="Liste her hafta kendiliğinden güncellenir." /> :
+          <div className="liste">{tumL.slice(0, 200).map((e) => <div key={e.id} className="satir" style={{ display: 'block' }}><EczSatir e={e} /></div>)}</div>}
+        <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Eczane listesi OpenStreetMap verisinden haftalık güncellenir (© OpenStreetMap katkıcıları, ODbL). Gitmeden önce aramanı öneririz.</p>
+      </>}
+      {demo && <p className="kucuk mut pad" style={{ paddingTop: 12 }}><Ornek /></p>}
     </div>
   );
 }
@@ -141,9 +154,9 @@ function EczSatir({ e }) {
   return (
     <div className="ecz-s" style={{ borderTop: 0 }}>
       <span className="yuv" style={{ color: 'var(--ok)' }}><Ikon ad="Cross" size={19} /></span>
-      <div className="grow"><b>{e.ad}</b><div className="kucuk" style={{ opacity: .8 }}>{e.ilce} · {e.adres}</div></div>
-      <a className="ib" href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.ad + ' ' + e.adres)} target="_blank" rel="noreferrer" aria-label="Yol tarifi"><Ikon ad="Navigation" size={16} /></a>
-      <a className="ib" href={'tel:' + e.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={16} /></a>
+      <div className="grow"><b>{e.ad}</b>{(e.ilce || e.adres) && <div className="kucuk" style={{ opacity: .8 }}>{[e.ilce, e.adres].filter(Boolean).join(' · ')}</div>}</div>
+      <a className="ib" href={e.lat ? `https://www.google.com/maps/search/?api=1&query=${e.lat},${e.lng}` : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e.ad + ' ' + e.adres)} target="_blank" rel="noreferrer" aria-label="Yol tarifi"><Ikon ad="Navigation" size={16} /></a>
+      {e.tel && <a className="ib" href={'tel:' + e.tel.replace(/[^\d+]/g, '')} aria-label="Ara"><Ikon ad="Phone" size={16} /></a>}
     </div>
   );
 }
@@ -216,12 +229,12 @@ function Ulasim({ id, ad }) {
   const sonraki = (h) => h.seferler.find((t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b >= dk; });
   return (
     <div><UstM id={id} ad={ad} />
-      {!veri.hatlar.length && <Bos ikon="Bus" baslik="Bu ilin hatları henüz eklenmedi" metin="Belediyenin yayımladığı hat ve saatler eklendikçe burada görünür." />}
+      {!veri.hatlar.length && <Bos ikon="Bus" baslik="Bu ilin hatları hazırlanıyor" metin="Hat ve duraklar her hafta açık harita verisinden kendiliğinden güncellenir." />}
       <div className="liste">{veri.hatlar.map((h) => { const n = sonraki(h); return (
         <div key={h.id} className="kart">
           <button className="menu-s" onClick={() => setAc(ac === h.id ? null : h.id)}>
             <span className="yuv" style={{ background: 'rgba(72,202,228,.15)', color: '#48cae4', fontWeight: 800 }}>{h.no}</span>
-            <div className="grow"><b>{h.ad}</b><div className="kucuk mut">{n ? `Sıradaki sefer ${n}` : 'Bugün sefer kalmadı'}</div></div>
+            <div className="grow"><b>{h.ad}</b><div className="kucuk mut">{h.seferler.length ? (n ? `Sıradaki sefer ${n}` : 'Bugün sefer kalmadı') : h.duraklar.length ? `${h.duraklar.length} durak` : 'Güzergâh'}</div></div>
             <Ikon ad={ac === h.id ? 'ChevronUp' : 'ChevronDown'} size={18} color="var(--mut)" />
           </button>
           {ac === h.id && <div className="kart-p" style={{ paddingTop: 0 }}>
@@ -229,7 +242,7 @@ function Ulasim({ id, ad }) {
             <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{h.seferler.map((t) => <span key={t} className="cip" style={{ padding: '5px 9px', fontSize: 12, ...(t === n ? { background: '#48cae4', color: '#06222b' } : {}) }}>{t}</span>)}</div>
           </div>}
         </div>); })}</div>
-      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Hat ve saatler belediyenin yayımladığı tarifelerden alınır. <Ornek /></p>
+      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>{veri.hatlar.some((h) => h.osm) ? 'Hat ve duraklar OpenStreetMap verisinden haftalık güncellenir (© OpenStreetMap katkıcıları, ODbL). Sefer saatleri için belediyenin duyurularına bak.' : 'Hat ve saatler belediyenin yayımladığı tarifelerden alınır.'} <Ornek /></p>
     </div>
   );
 }
@@ -259,8 +272,23 @@ function Kan({ id, ad }) {
 
 function Gezi({ id, ad }) {
   const { veri } = useApp();
-  return (<div><UstM id={id} ad={ad} />{!veri.gezi.length && <Bos ikon="Mountain" baslik="Gezilecek yerler henüz eklenmedi" />}<div className="grid2">{veri.gezi.map((g) => (
-    <div key={g.id} className="kk"><Pic src={g.foto} art={g.art} /><div className="kk-m"><b style={{ fontSize: 16 }}>{g.ad}</b><small><Puan p={g.puan} /></small></div></div>))}</div></div>);
+  const [ac, setAc] = useState(null);
+  return (<div><UstM id={id} ad={ad} />
+    {!veri.gezi.length && <Bos ikon="Mountain" baslik="Gezilecek yerler hazırlanıyor" metin="Liste her hafta açık kaynaklardan kendiliğinden güncellenir." />}
+    <div className="liste">{veri.gezi.map((g) => (
+      <div key={g.id} className="kart" style={{ overflow: 'hidden' }}>
+        <button className="menu-s" style={{ alignItems: 'flex-start' }} onClick={() => setAc(ac === g.id ? null : g.id)}>
+          <div className="satir-g" style={{ width: 64, height: 64, borderRadius: 16, flex: 'none' }}><Pic src={g.foto} art={g.art} /></div>
+          <div className="grow" style={{ textAlign: 'left' }}><Rozet renk="#4dd4ac">{g.tur || 'Gezilecek yer'}</Rozet><b style={{ display: 'block', marginTop: 4 }}>{g.ad}</b>
+            {g.aciklama && <div className="kucuk mut" style={ac === g.id ? null : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{g.aciklama}</div>}</div>
+        </button>
+        {ac === g.id && <div className="row kart-p" style={{ paddingTop: 0, gap: 8 }}>
+          {g.lat && <a className="btn kucuk" href={`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lng}`} target="_blank" rel="noreferrer"><Ikon ad="Navigation" size={15} />Yol tarifi</a>}
+          {g.kaynakUrl && <a className="btn ikinci kucuk" href={g.kaynakUrl} target="_blank" rel="noreferrer">{g.kaynak === 'Vikipedi' ? 'Vikipedi\'de oku' : 'Haritada gör'}</a>}
+        </div>}
+      </div>))}</div>
+    {veri.gezi.some((g) => g.kaynak) && <p className="kucuk mut pad" style={{ paddingTop: 12 }}>Yerler OpenStreetMap verisinden (© OpenStreetMap katkıcıları, ODbL), kısa tanıtımlar Vikipedi'den (CC BY-SA) alınır ve haftalık güncellenir.</p>}
+  </div>);
 }
 
 function Kayip({ id, ad }) {

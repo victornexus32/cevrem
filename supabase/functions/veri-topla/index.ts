@@ -1,0 +1,120 @@
+import { createClient } from 'jsr:@supabase/supabase-js@2';
+
+// 81 ilin "sistem hizmetleri" verisini açık kaynaklardan otomatik toplar:
+//  - eczane: tüm eczaneler (OpenStreetMap, ODbL)
+//  - gezi: gezilecek yerler (OpenStreetMap) + kısa tanıtım (Türkçe Vikipedi özeti, CC BY-SA, kaynak bağlantılı)
+//  - hat: otobüs hatları ve durak adları (OpenStreetMap)
+// Zamanlayıcı 'sira' ile çağırır: her çağrıda en eski birkaç işi yapar, her iş haftada bir yenilenir.
+const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+const UA = 'CevremVeri/1.0 (+https://victornexus32.github.io/cevrem/)';
+const ILLER = Array.from({ length: 81 }, (_, i) => String(i + 1).padStart(2, '0'));
+const TURLER = ['eczane', 'gezi', 'hat'];
+
+async function overpass(q: string) {
+  for (const url of ['https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter']) {
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'user-agent': UA, accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q), signal: AbortSignal.timeout(110000) });
+      if (r.ok) return (await r.json()).elements as any[];
+    } catch { /* sıradaki sunucu */ }
+  }
+  throw new Error('Overpass yanıt vermedi');
+}
+const alan = (il: string) => `[out:json][timeout:100];area["ISO3166-2"="TR-${il}"]["admin_level"="4"]->.a;`;
+const merkez = (e: any) => (e.type === 'node' ? { lat: e.lat, lng: e.lon } : e.center ? { lat: e.center.lat, lng: e.center.lon } : { lat: null, lng: null });
+const adres = (t: any) => [t['addr:street'] && `${t['addr:street']}${t['addr:housenumber'] ? ' No: ' + t['addr:housenumber'] : ''}`, t['addr:neighbourhood'] || t['addr:suburb'], t['addr:district']].filter(Boolean).join(', ') || null;
+
+async function eczane(il: string, bas: string) {
+  const el = await overpass(alan(il) + 'nwr["amenity"="pharmacy"](area.a);out center tags;');
+  const satir = el.map((e) => ({ il, osm: `${e.type}/${e.id}`, ad: e.tags?.name || 'Eczane', ilce: e.tags?.['addr:district'] || null, adres: adres(e.tags || {}), telefon: e.tags?.phone || e.tags?.['contact:phone'] || null, ...merkez(e), guncel: bas }));
+  for (let i = 0; i < satir.length; i += 500) { const { error } = await admin.from('eczaneler').upsert(satir.slice(i, i + 500), { onConflict: 'osm' }); if (error) throw error; }
+  await admin.from('eczaneler').delete().eq('il', il).lt('guncel', bas);
+  return satir.length;
+}
+
+const TUR_AD: Record<string, string> = { museum: 'Müze', viewpoint: 'Seyir noktası', gallery: 'Galeri', zoo: 'Hayvanat bahçesi', theme_park: 'Tema parkı', castle: 'Kale', ruins: 'Ören yeri', archaeological_site: 'Antik kent', monument: 'Anıt', memorial: 'Anıt', fort: 'Kale', tomb: 'Türbe', city_gate: 'Tarihi kapı', aqueduct: 'Su kemeri', bridge: 'Tarihi köprü', waterfall: 'Şelale', cave_entrance: 'Mağara', beach: 'Plaj', water: 'Göl', attraction: 'Gezilecek yer' };
+async function gezi(il: string) {
+  const el = await overpass(alan(il) + `(nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|theme_park)$"]["name"](area.a);
+nwr["historic"~"^(castle|monument|ruins|archaeological_site|memorial|fort|tomb|city_gate|aqueduct|bridge)$"]["name"](area.a);
+nwr["natural"~"^(waterfall|cave_entrance|beach)$"]["name"](area.a);
+nwr["natural"="water"]["wikipedia"](area.a););out center tags;`);
+  const gor = new Map<string, any>();
+  for (const e of el) {
+    const t = e.tags || {}; const ad = (t['name:tr'] || t.name || '').trim(); if (!ad || gor.has(ad.toLowerCase())) continue;
+    // adı tek başına bir şey anlatmayan, kaynağı olmayan kayıtları atla (ör. "Walls", "Well", "Theater")
+    if (!t.wikidata && !t.wikipedia && (ad.split(/\s+/).length < 2 || !/[çğıöşüÇĞİÖŞÜ]|anıt|kale|cami|müze|han|türbe|köprü|şelale|mağara|göl|kilise|hamam|çeşme|kent|höyük|kemer|ev|konak|park|tepe|kanyon|yayla/i.test(ad))) continue;
+    const tur = t.tourism === 'attraction' ? (t.historic || t.natural || 'attraction') : (t.tourism || t.historic || t.natural);
+    const puan = (t.wikipedia ? 4 : 0) + (t.wikidata ? 2 : 0) + (t.tourism === 'museum' ? 1 : 0) + (t.historic ? 1 : 0) + (t.wikipedia?.startsWith('tr:') ? 2 : 0);
+    gor.set(ad.toLowerCase(), { e, t, ad, tur, puan });
+  }
+  const sec = [...gor.values()].sort((a, b) => b.puan - a.puan).slice(0, 30);
+  const satir: any[] = [];
+  for (const [i, x] of sec.entries()) {
+    let aciklama: string | null = null, kaynak_url: string | null = null, kaynak = 'OpenStreetMap';
+    if (x.t.wikipedia?.startsWith('tr:')) {
+      const baslik = x.t.wikipedia.slice(3);
+      try {
+        const r = await fetch('https://tr.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(baslik.replace(/ /g, '_')), { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(10000) });
+        if (r.ok) { const j = await r.json(); if (j.type !== 'disambiguation' && j.extract) { aciklama = j.extract.length > 320 ? j.extract.slice(0, 320).replace(/\s+\S*$/, '') + '…' : j.extract; kaynak_url = j.content_urls?.mobile?.page || j.content_urls?.desktop?.page || null; kaynak = 'Vikipedi'; } }
+      } catch { /* özetsiz devam */ }
+    }
+    if (!kaynak_url) kaynak_url = `https://www.openstreetmap.org/${x.e.type}/${x.e.id}`;
+    satir.push({ il, osm: `${x.e.type}/${x.e.id}`, ad: x.ad, tur: TUR_AD[x.tur] || 'Gezilecek yer', aciklama, kaynak_url, kaynak, sira: i, ...merkez(x.e) });
+  }
+  if (satir.length) { const { error } = await admin.from('gezi').upsert(satir, { onConflict: 'osm' }); if (error) throw error; }
+  const ids = satir.map((s) => s.osm);
+  await admin.from('gezi').delete().eq('il', il).not('osm', 'is', null).not('osm', 'in', `(${ids.map((x) => `"${x}"`).join(',') || '""'})`);
+  return satir.length;
+}
+
+async function hat(il: string, bas: string) {
+  // önce hatlar, sonra yalnızca durak düğümleri (iki küçük sorgu, büyük illerde zaman aşımını önler)
+  const rel = (await overpass(alan(il) + 'rel["route"~"^(bus|minibus|trolleybus|tram)$"]["ref"](area.a);out body 300;')).filter((e) => e.type === 'relation');
+  const durakIds = [...new Set(rel.flatMap((r: any) => (r.members || []).filter((m: any) => m.type === 'node' && /stop|platform/.test(m.role || '')).map((m: any) => m.ref)))].slice(0, 6000);
+  const el = durakIds.length ? await overpass(`[out:json][timeout:100];node(id:${durakIds.join(',')});out tags;`).catch(() => []) : [];
+  const ad = new Map<number, string>(); el.filter((e: any) => e.tags?.name).forEach((n: any) => ad.set(n.id, n.tags.name));
+  const gor = new Set<string>(); const satir: any[] = [];
+  for (const r of rel) {
+    const t = r.tags || {}; const no = (t.ref || '').trim(); if (!no) continue;
+    const yon = t.from && t.to ? `${t.from} - ${t.to}` : (t.name || '').replace(/^.*?:\s*/, '').replace(/\s*=>\s*/g, ' - ');
+    const anahtar = no + '|' + [t.from, t.to].sort().join('|'); if (gor.has(anahtar)) continue; gor.add(anahtar);
+    const duraklar: string[] = [];
+    for (const m of r.members || []) if (m.type === 'node' && /stop|platform/.test(m.role || '') && ad.get(m.ref) && duraklar[duraklar.length - 1] !== ad.get(m.ref)) duraklar.push(ad.get(m.ref)!);
+    satir.push({ il, osm: `relation/${r.id}`, no, ad: yon || `Hat ${no}`, duraklar, seferler: [], kaynak_url: `https://www.openstreetmap.org/relation/${r.id}`, kaynak: 'OpenStreetMap' });
+  }
+  if (satir.length) { const { error } = await admin.from('hatlar').upsert(satir, { onConflict: 'osm' }); if (error) throw error; }
+  const ids = satir.map((s) => s.osm);
+  await admin.from('hatlar').delete().eq('il', il).not('osm', 'is', null).not('osm', 'in', `(${ids.map((x) => `"${x}"`).join(',') || '""'})`);
+  return satir.length;
+}
+
+async function is_(il: string, tur: string) {
+  const bas = new Date().toISOString();
+  try {
+    const adet = tur === 'eczane' ? await eczane(il, bas) : tur === 'gezi' ? await gezi(il) : await hat(il, bas);
+    await admin.from('veri_durum').upsert({ il, tur, son: bas, adet, hata: null });
+    return { il, tur, adet };
+  } catch (e) {
+    const hata = String((e as Error).message || e).slice(0, 300);
+    await admin.from('veri_durum').upsert({ il, tur, son: bas, hata });
+    return { il, tur, hata };
+  }
+}
+
+Deno.serve(async (req) => {
+  const { data: ayar } = await admin.from('private_settings').select('v').eq('k', 'cron_secret').maybeSingle();
+  if (!ayar?.v || req.headers.get('x-cron') !== ayar.v) return new Response('yetkisiz', { status: 401 });
+  const g = await req.json().catch(() => ({}));
+  const cevap = (x: unknown) => new Response(JSON.stringify(x), { headers: { 'content-type': 'application/json' } });
+  if (g.is === 'dene') { // bağlantı denemesi: adresleri çeker, durum ve öğe sayısını döner (yalnızca kaynak araştırmak için)
+    const out = await Promise.all((g.urls || []).slice(0, 30).map(async (u: string) => { try { const r = await fetch(u, { headers: { 'user-agent': UA }, redirect: 'follow', signal: AbortSignal.timeout(12000) }); const t = await r.text(); return { u, s: r.status, ct: r.headers.get('content-type'), n: (t.match(/<item[\s>]/gi) || t.match(/<entry[\s>]/gi) || []).length, basliklar: (t.match(/<title>([\s\S]*?)<\/title>/gi) || []).slice(0, 6).map((x) => x.replace(/<\/?title>|<!\[CDATA\[|\]\]>/g, '').slice(0, 90)), bas: t.slice(0, g.uzun ? 1500 : 160) }; } catch (e) { return { u, hata: String(e).slice(0, 120) }; } }));
+    return cevap(out);
+  }
+  if (g.il && g.tur) return cevap(await is_(g.il, g.tur));
+  // sıra: en eski / hiç yapılmamış işlerden birkaçını yap
+  const { data: d } = await admin.from('veri_durum').select('il,tur,son');
+  const son = new Map((d || []).map((x) => [x.il + x.tur, x.son ? Date.parse(x.son) : 0]));
+  const isler = ILLER.flatMap((il) => TURLER.map((tur) => ({ il, tur, son: son.get(il + tur) || 0 }))).filter((x) => x.son < Date.now() - 7 * 864e5).sort((a, b) => a.son - b.son).slice(0, g.adet || 3);
+  const sonuc = [];
+  for (const x of isler) sonuc.push(await is_(x.il, x.tur));
+  return cevap(sonuc);
+});
