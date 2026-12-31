@@ -1,0 +1,9 @@
+[
+  {"il": "35", "ad": "İzmir Büyükşehir Belediyesi", "ckan": "https://acikveri.bizizmir.com", "paket": "toplu-ulasim-gtfs-verileri", "lisans": "İzmir Büyükşehir Belediyesi Açık Veri Lisansı", "sayfa": "https://acikveri.bizizmir.com/dataset/toplu-ulasim-gtfs-verileri",
+   "yedek": ["https://www.eshot.gov.tr/gtfs/bus-eshot-gtfs.zip", "https://www.izmirmetro.com.tr/gtfs/rail-metro-gtfs.zip", "https://www.tramizmir.com/gtfs/rail-tramizmir-gtfs.zip", "https://www.izban.com.tr/gtfs/rail-izban-gtfs.zip"]},
+  {"il": "27", "ad": "Gaziantep Büyükşehir Belediyesi", "ckan": "https://acikveri.gaziantep.bel.tr", "paket": "toplu-ulasim-gtfs-verileri", "lisans": "Gaziantep Açık Veri Lisansı", "sayfa": "https://acikveri.gaziantep.bel.tr/dataset/toplu-ulasim-gtfs-verileri",
+   "yedek": ["https://acikveri.gaziantep.bel.tr/dataset/12d26c98-edc5-4be3-8988-c753764b84f4/resource/b3254aa0-359e-4b7c-87a3-d5d56ad27353/download/gtfs.zip"]},
+  {"il": "41", "ad": "Kocaeli Büyükşehir Belediyesi", "ckan": "https://veri.kocaeli.bel.tr", "paket": "toplu-ulasim-verisi", "lisans": "CC BY", "sayfa": "https://veri.kocaeli.bel.tr/dataset/toplu-ulasim-verisi"},
+  {"il": "42", "ad": "Konya Büyükşehir Belediyesi", "ckan": "https://acikveri.konya.bel.tr", "paket": "toplu-tasima-gtfs-verileri", "lisans": "CC BY 3.0", "sayfa": "https://acikveri.konya.bel.tr/dataset/toplu-tasima-gtfs-verileri"},
+  {"il": "34", "ad": "İstanbul Büyükşehir Belediyesi", "ckan": "https://data.ibb.gov.tr", "paket": "public-transport-gtfs-data", "lisans": "İBB Açık Veri Lisansı", "sayfa": "https://data.ibb.gov.tr/dataset/public-transport-gtfs-data"}
+]
