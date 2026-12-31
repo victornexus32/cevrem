@@ -18,6 +18,7 @@ BUGUN = dt.date.today()
 os.makedirs(CIKTI, exist_ok=True)
 rapor = {'zaman': dt.datetime.utcnow().isoformat() + 'Z', 'iller': {}, 'kaynaklar': []}
 csv.field_size_limit(10**8)
+IL_AD = {"01": "Adana", "02": "Adıyaman", "03": "Afyonkarahisar", "04": "Ağrı", "05": "Amasya", "06": "Ankara", "07": "Antalya", "08": "Artvin", "09": "Aydın", "10": "Balıkesir", "11": "Bilecik", "12": "Bingöl", "13": "Bitlis", "14": "Bolu", "15": "Burdur", "16": "Bursa", "17": "Çanakkale", "18": "Çankırı", "19": "Çorum", "20": "Denizli", "21": "Diyarbakır", "22": "Edirne", "23": "Elazığ", "24": "Erzincan", "25": "Erzurum", "26": "Eskişehir", "27": "Gaziantep", "28": "Giresun", "29": "Gümüşhane", "30": "Hakkari", "31": "Hatay", "32": "Isparta", "33": "Mersin", "34": "İstanbul", "35": "İzmir", "36": "Kars", "37": "Kastamonu", "38": "Kayseri", "39": "Kırklareli", "40": "Kırşehir", "41": "Kocaeli", "42": "Konya", "43": "Kütahya", "44": "Malatya", "45": "Manisa", "46": "Kahramanmaraş", "47": "Mardin", "48": "Muğla", "49": "Muş", "50": "Nevşehir", "51": "Niğde", "52": "Ordu", "53": "Rize", "54": "Sakarya", "55": "Samsun", "56": "Siirt", "57": "Sinop", "58": "Sivas", "59": "Tekirdağ", "60": "Tokat", "61": "Trabzon", "62": "Tunceli", "63": "Şanlıurfa", "64": "Uşak", "65": "Van", "66": "Yozgat", "67": "Zonguldak", "68": "Aksaray", "69": "Bayburt", "70": "Karaman", "71": "Kırıkkale", "72": "Batman", "73": "Şırnak", "74": "Bartın", "75": "Ardahan", "76": "Iğdır", "77": "Yalova", "78": "Karabük", "79": "Kilis", "80": "Osmaniye", "81": "Düzce"}
 
 
 def al(url, timeout=180, veri=None, dene=3):
@@ -194,6 +195,7 @@ def gtfs_isle(il, dosyalar, kaynak, etiket):
         if not servis.get(sid):
             servis[sid] = g
     guncel = son_tarih is None or son_tarih >= BUGUN - dt.timedelta(days=120)
+    kaynak_metni = kaynak['ad'] + ' açık verisi' + (f" (tarife {son_tarih:%d.%m.%Y} tarihine kadar geçerliydi, değişmiş olabilir)" if son_tarih and son_tarih < BUGUN else '')
 
     rota = {}
     for r in oku(dosyalar.get('routes')):
@@ -290,14 +292,14 @@ def gtfs_isle(il, dosyalar, kaynak, etiket):
                 calisma = f'Hafta içi ilk {hhmm(gs[0])}, son {hhmm(gs[-1])}'
         ad = uzun or (f'{ana_dur[0]} - {ana_dur[-1]}' if len(ana_dur) > 1 else (no and f'Hat {no}') or rid)
         satir.append({'osm': f'gtfs/{il}/{etiket}/{rid}'[:200], 'tur': tur, 'no': no, 'ad': ad, 'duraklar': ana_dur, 'seferler': bilgi,
-                      'sefer_araligi': aralik, 'calisma': calisma, 'isletmeci': kaynak['ad'], 'kaynak': kaynak['ad'] + ' açık verisi', 'kaynak_url': kaynak['sayfa']})
+                      'sefer_araligi': aralik, 'calisma': calisma, 'isletmeci': kaynak['ad'], 'kaynak': kaynak_metni, 'kaynak_url': kaynak['sayfa']})
     return satir, {'son_tarih': son_tarih.isoformat() if son_tarih else None, 'guncel': guncel, 'hat': len(satir)}
 
 
 def ckan_kaynaklari(k):
     try:
         j = json.loads(al(f"{k['ckan']}/api/3/action/package_show?id={k['paket']}", timeout=60))
-        return [(x.get('name') or '', x.get('url') or '', (x.get('format') or '').lower()) for x in j['result']['resources']]
+        return [(x.get('name') or '', x.get('url') or '', (x.get('format') or '').lower(), x.get('last_modified') or x.get('created') or '') for x in j['result']['resources']]
     except Exception as e:  # noqa
         rapor['kaynaklar'].append({'il': k['il'], 'ckan_hata': str(e)[:200]})
         return []
@@ -316,10 +318,17 @@ def zip_dosyalar(ham):
 
 def gtfs_il(k):
     sonuc = []
-    kay = ckan_kaynaklari(k)
-    zipler = [u for (n, u, f) in kay if u.lower().endswith('.zip') or f == 'zip']
+    kay = ckan_kaynaklari(k) if k.get('ckan') else [('', u, 'zip', '') for u in k.get('zip', [])]
+    # aynı akışın eski sürümlerini (ör. gtfs_11_2025 / gtfs_11_2026) ele: adındaki sayıları atıp grupla, en yenisini al
+    grup = {}
+    for (n, u, f, t) in kay:
+        if u.lower().endswith('.zip') or f == 'zip':
+            g = re.sub(r'\d+', '', os.path.basename(urllib.parse.urlparse(u).path).lower())
+            if g not in grup or (t, u) > grup[g]:
+                grup[g] = (t, u)
+    zipler = [u for (t, u) in grup.values()]
     tekil = {}
-    for (n, u, f) in kay:
+    for (n, u, f, t) in kay:
         ad = (os.path.basename(urllib.parse.urlparse(u).path) or n).lower()
         for g in GTFS_DOSYA:
             if re.fullmatch(g + r'(\.txt|\.csv)?', ad) or re.fullmatch(g + r'(\.txt|\.csv)?', n.lower()):
@@ -328,9 +337,18 @@ def gtfs_il(k):
         zipler = k.get('yedek', [])
     feeds = []
     for u in dict.fromkeys(zipler):
+        et = re.sub(r'[^a-z0-9]+', '-', os.path.basename(u).lower().replace('.zip', ''))[:40] or 'gtfs'
         try:
-            feeds.append((re.sub(r'[^a-z0-9]+', '-', os.path.basename(u).lower().replace('.zip', ''))[:40] or 'gtfs', zip_dosyalar(al(u, timeout=300)), u))
+            feeds.append((et, zip_dosyalar(al(u, timeout=300, dene=2)), u))
         except Exception as e:  # noqa
+            ayna = MDB.get(u)
+            if ayna:
+                try:
+                    feeds.append((et, zip_dosyalar(al(ayna, timeout=300)), ayna))
+                    rapor['kaynaklar'].append({'il': k['il'], 'url': u, 'not': 'resmî adres açılmadı, Mobility Database kopyası kullanıldı'})
+                    continue
+                except Exception as e2:  # noqa
+                    e = e2
             rapor['kaynaklar'].append({'il': k['il'], 'url': u, 'hata': str(e)[:200]})
     if tekil:
         try:
@@ -347,10 +365,46 @@ def gtfs_il(k):
     return sonuc
 
 
+MDB = {}  # resmî indirme adresi -> Mobility Database'in son kopyası
+
+
+def katalog(kaynaklar):
+    """Mobility Database kataloğundaki Türkiye GTFS akışları: resmî adres açılmazsa kopyası kullanılır,
+    kaynaklar.json'da olmayan illerin akışları da eklenir."""
+    try:
+        r = csv.DictReader(io.StringIO(al('https://files.mobilitydatabase.org/feeds_v2.csv', timeout=120).decode('utf-8-sig')))
+    except Exception as e:  # noqa
+        rapor['katalog_hata'] = str(e)[:200]
+        return []
+    bilinen = {k['il'] for k in kaynaklar}
+    ad_il = {v.lower(): k for k, v in IL_AD.items()}
+    ad_il.update({'istanbul': '34', 'izmir': '35', 'eskisehir': '26', 'sanliurfa': '63', 'kahramanmaras': '46', 'diyarbakir': '21', 'mugla': '48', 'canakkale': '17', 'tekirdag': '59', 'balikesir': '10'})
+    ek, liste = [], []
+    for x in r:
+        if x.get('data_type') != 'gtfs' or x.get('location.country_code') != 'TR':
+            continue
+        d, son = (x.get('urls.direct_download') or '').strip(), (x.get('urls.latest') or '').strip()
+        if d and son:
+            MDB[d] = son
+        yer = ' '.join([x.get('location.subdivision_name') or '', x.get('location.municipality') or '', x.get('provider') or '']).lower()
+        il = next((k for a, k in sorted(ad_il.items(), key=lambda z: -len(z[0])) if a in yer), None)
+        liste.append({'id': x.get('id'), 'saglayici': x.get('provider'), 'il': il, 'durum': x.get('status'), 'url': d or son})
+        if il and (son or d) and 'flix' not in yer and x.get('status') not in ('deprecated', 'inactive'):
+            ek.append({'yedek_icin': il in bilinen, 'il': il, 'ad': (x.get('provider') or IL_AD.get(il, '')).strip(), 'sayfa': x.get('urls.license') or d or son, 'lisans': x.get('urls.license') or '', 'zip': [son or d]})
+    rapor['katalog'] = liste
+    return ek
+
+
 def main():
     kaynaklar = json.load(open(os.path.join(os.path.dirname(__file__), 'kaynaklar.json'), encoding='utf-8'))
+    ek = katalog(kaynaklar)
     gtfs = {}
-    for k in kaynaklar:
+    for k in kaynaklar + [x for x in ek if not x['yedek_icin']]:
+        if SADECE and k['il'] not in SADECE:
+            continue
+        gtfs.setdefault(k['il'], []).extend(gtfs_il(k))
+    # resmî portalı açılmayan iller için katalogdaki kopyalar
+    for k in [x for x in ek if x['yedek_icin'] and not gtfs.get(x['il'])]:
         if SADECE and k['il'] not in SADECE:
             continue
         gtfs.setdefault(k['il'], []).extend(gtfs_il(k))
