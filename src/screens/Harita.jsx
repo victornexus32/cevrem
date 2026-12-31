@@ -9,7 +9,6 @@ import { SeritReklam } from './Reklam.jsx';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 const STIL = 'https://tiles.openfreemap.org/styles/liberty';
-const GECE_STIL = 'https://tiles.openfreemap.org/styles/dark';
 // İstanbul saatiyle 19:00-06:00 arası harita gece görünümüne geçer (ortam ışığı)
 const geceMi = () => { const h = +new Date().toLocaleString('en-US', { timeZone: 'Europe/Istanbul', hour: 'numeric', hour12: false }) % 24; return h >= 19 || h < 6; };
 const DIGER_ZOOM = 14; // öne çıkmayanlar bu yakınlıktan sonra görünür
@@ -21,7 +20,7 @@ const maplibre = () => (mlYukle = mlYukle || import('maplibre-gl').then((m) => m
 // önizlemede örnek işletmelere il merkezinin çevresinde sabit konum verilir
 function konumu(b, il, demo) {
   if (b.lat != null && b.lng != null) return [b.lng, b.lat];
-  if (!demo) return null; // canlıda yalnızca işletmenin kendi işaretlediği yer gösterilir
+  if (!demo && !b.ornek) return null; // canlıda yalnızca işletmenin kendi işaretlediği yer gösterilir
   let h = 0; for (const c of String(b.id)) h = (h * 33 + c.charCodeAt(0)) % 100003;
   return [il.lng + ((h % 200) - 100) / 4000, il.lat + ((Math.floor(h / 200) % 200) - 100) / 5000];
 }
@@ -44,7 +43,7 @@ export default function Harita({ tur: ilkTur }) {
   const il = IL[s.il]; const [gece] = useState(geceMi);
   const kutu = useRef(); const harita = useRef(); const isaretler = useRef([]); const [hazir, setHazir] = useState(0);
   const [tur, setTur] = useState(ilkTur || 'hepsi');
-  const [hata, setHata] = useState(null); const [sec, setSec] = useState(null);
+  const [hata, setHata] = useState(null); const [sec, setSec] = useState(null); const [yeniden, setYeniden] = useState(0);
   const liste = [...veri.isletmeler.map((b) => ({ ...b, tur: b.tur })), ...veri.ustalar.map((u) => ({ ...u, tur: 'usta', kategori: u.alan }))]
     .filter((b) => tur === 'hepsi' || b.tur === tur).map((b) => ({ ...b, konum: konumu(b, il, demo) })).filter((b) => b.konum);
   const one = liste.filter((b) => b.sponsor);
@@ -54,21 +53,19 @@ export default function Harita({ tur: ilkTur }) {
     maplibre().then((ml) => {
       if (iptal || !kutu.current) return;
       try {
-        map = new ml.Map({ container: kutu.current, style: gece ? GECE_STIL : STIL, center: [il.lng, il.lat], zoom: 13.2, pitch: 58, bearing: -18, antialias: true, attributionControl: { compact: true } });
+        map = new ml.Map({ container: kutu.current, style: STIL, center: [il.lng, il.lat], zoom: 13.2, pitch: 58, bearing: -18, antialias: true, attributionControl: { compact: true } });
       } catch (e) { setHata('Harita bu cihazda açılamadı.'); return; }
       harita.current = map; setHazir((x) => x + 1);
       map.addControl(new ml.NavigationControl({ visualizePitch: true }), 'top-right');
-      let yuklendi = false; let yedek = false;
-      map.on('load', () => { yuklendi = true; });
-      map.on('style.load', () => { try { binalar3B(map, gece && !yedek); } catch { /* yoksa düz harita */ } });
-      map.on('error', (e) => {
-        // gece stili açılamazsa gündüz stiline geç
-        if (gece && !yuklendi && !yedek) { yedek = true; try { map.setStyle(STIL); return; } catch { /* */ } }
-        if (String(e?.error?.message || '').includes('Failed to fetch')) setHata('Harita yüklenemedi. İnternet bağlantını kontrol et.'); });
+      let yuklendi = false;
+      map.on('load', () => { yuklendi = true; setHata(null); });
+      map.on('style.load', () => { try { binalar3B(map, false); } catch { /* yoksa düz harita */ } });
+      map.on('error', (e) => { if (!yuklendi) setHata('Harita yüklenemedi: ' + String(e?.error?.message || e?.message || 'bilinmeyen hata').slice(0, 120)); });
+      setTimeout(() => { if (!iptal && !yuklendi) setHata((h) => h || 'Harita yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.'); }, 15000);
       map.on('zoom', () => { const z = map.getZoom(); isaretler.current.forEach((m) => { if (!m.one) m.el.style.display = z >= DIGER_ZOOM ? '' : 'none'; }); });
     }, () => setHata('Harita yüklenemedi.'));
     return () => { iptal = true; map?.remove(); harita.current = null; };
-  }, [s.il]); // eslint-disable-line
+  }, [s.il, yeniden]); // eslint-disable-line
 
   useEffect(() => {
     let iptal = false;
@@ -96,7 +93,7 @@ export default function Harita({ tur: ilkTur }) {
   return (
     <div className={'hr-tam' + (gece ? ' gece' : '')}>
       <div ref={kutu} className="hr-harita" />
-      {hata && <div className="hr-hata">{hata}</div>}
+      {hata && <div className="hr-hata"><div className="col" style={{ alignItems: 'center', gap: 12 }}><span>{hata}</span><button className="btn kucuk" onClick={() => { setHata(null); setYeniden((x) => x + 1); }}>Tekrar dene</button></div></div>}
       <div className="hr-ust-k">
         <div className="row" style={{ justifyContent: 'space-between' }}>
           <button className="cam-ib" aria-label="Geri" onClick={geri}><Ikon ad="ChevronLeft" size={20} /></button>
@@ -157,6 +154,9 @@ function KonumHarita({ il, lat, lng, tamam }) {
       if (iptal || !kutu.current) return;
       try { map = new ml.Map({ container: kutu.current, style: STIL, center: [lng ?? il.lng, lat ?? il.lat], zoom: lat != null ? 17 : 13, attributionControl: { compact: true } }); } catch { setHata('Harita bu cihazda açılamadı.'); return; }
       harita.current = map; map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
+      let yuklendi = false; map.on('load', () => { yuklendi = true; });
+      map.on('error', (e) => { if (!yuklendi) setHata('Harita yüklenemedi: ' + String(e?.error?.message || e?.message || 'bilinmeyen hata').slice(0, 120)); });
+      setTimeout(() => { if (!iptal && !yuklendi) setHata((h) => h || 'Harita yüklenemedi. İnternet bağlantını kontrol et.'); }, 15000);
     }, () => setHata('Harita yüklenemedi.'));
     return () => { iptal = true; map?.remove(); };
   }, []); // eslint-disable-line
