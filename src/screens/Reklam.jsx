@@ -80,7 +80,7 @@ export function BuyukPano() {
 
 // Diğer ekranlardaki ince şerit reklam (maç sahası kenarı gibi)
 export function SeritReklam({ style }) {
-  const { git, s, uid } = useApp();
+  const { git, s, uid, demo } = useApp();
   const l = useReklamlar();
   const [i, , t0] = useDonen(l.length);
   const r = l[i];
@@ -93,7 +93,7 @@ export function SeritReklam({ style }) {
     <button key={r.id} className="serit" style={style} onClick={() => { say(r, true); r.bid && git('isletme', { id: r.bid }); }}>
       <span className="serit-g"><Pic src={r.logo || r.foto} art={r.art} /></span>
       <span className="grow serit-m"><b>{r.ad}</b><small>{r.baslik !== r.ad ? r.baslik : 'Vitrini gör'}</small></span>
-      <span className="reklam">Reklam</span>
+      <span className="col" style={{ gap: 4, alignItems: 'flex-end' }}><span className="reklam">Reklam</span>{(r.ornek || demo) && <span className="ornek" style={{ fontSize: 10 }}>Örnek</span>}</span>
       {l.length > 1 && <span className="serit-bar"><b key={t0} style={{ animationDuration: SURE + 'ms' }} /></span>}
     </button>
   );

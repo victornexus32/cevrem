@@ -71,7 +71,15 @@ export function AppProvider({ children }) {
   useEffect(() => { setCanliVeri(null); yenile(); }, [s.il, uid]); // eslint-disable-line
 
   const demoVeri = useMemo(() => (DEMO && s.il ? ornekIl(s.il) : null), [s.il]);
-  const veri = DEMO ? demoVeri : canliVeri;
+  // Yönetici "Örnek reklamları göster" derse yalnızca kendi telefonunda örnek reklam ve öne çıkan işletmeler eklenir.
+  // Veritabanına hiçbir şey yazılmaz; hepsi "Örnek" etiketlidir.
+  const ornekKatman = useMemo(() => (!DEMO && s.ornekReklam && s.il ? ornekIl(s.il) : null), [s.ornekReklam, s.il]);
+  const veri = DEMO ? demoVeri : ornekKatman && canliVeri ? {
+    ...canliVeri,
+    reklamlar: [...ornekKatman.reklamlar.map((r) => ({ ...r, ornek: true })), ...(canliVeri.reklamlar || [])],
+    isletmeler: [...canliVeri.isletmeler, ...ornekKatman.isletmeler.map((b) => ({ ...b, ornek: true }))],
+    ustalar: [...canliVeri.ustalar, ...ornekKatman.ustalar.map((u) => ({ ...u, ornek: true }))]
+  } : canliVeri;
 
   // --- il ayarları ---
   const ayar = DEMO ? ((s.il && s.ayar[s.il]) || {}) : { moduller: canliVeri?.ayar?.moduller, pano: canliVeri?.ayar?.pano, kapasite: canliVeri?.ayar?.kapasite, oneFiyat: canliVeri?.ayar?.one_fiyat, anaPano: canliVeri?.ayar?.ana_pano };

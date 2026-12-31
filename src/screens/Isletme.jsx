@@ -14,7 +14,7 @@ export function IsletmePage({ id }) {
   const [t, setT] = useState('menu');
   const [degis, setDegis] = useState(null);
   if (!b) return <div><Ust baslik="İşletme" /><Bos baslik="Bu işletme bu ilde yok" /></div>;
-  const siparis = b.tur === 'sofra' && (b.teslimat !== false || b.gelal);
+  const siparis = !b.ornek && b.tur === 'sofra' && (b.teslimat !== false || b.gelal);
   const takipId = b.sahip || b.id;
   const takip = !!s.takip[takipId];
   const sep = s.sepet.bid === b.id ? s.sepet.kalem : {};
@@ -34,9 +34,9 @@ export function IsletmePage({ id }) {
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <div className="logo-k"><Pic src={b.foto} art={b.art} style={{ width: '100%', height: '100%' }} /></div>
           <div className="grow" />
-          <button className={'btn kucuk' + (takip ? ' ikinci' : '')} onClick={() => islem.takip(takipId)}>{takip ? 'Takiptesin' : 'Takip et'}</button>
+          {!b.ornek && <button className={'btn kucuk' + (takip ? ' ikinci' : '')} onClick={() => islem.takip(takipId)}>{takip ? 'Takiptesin' : 'Takip et'}</button>}
         </div>
-        <div className="row" style={{ gap: 8, marginTop: 8 }}><Rozet renk={MODUL[b.tur].renk}>{MODUL[b.tur].ad}</Rozet>{b.sponsor && <Rozet renk="var(--sari)">Öne çıkan</Rozet>}<Ornek /></div>
+        <div className="row" style={{ gap: 8, marginTop: 8 }}><Rozet renk={MODUL[b.tur].renk}>{MODUL[b.tur].ad}</Rozet>{b.sponsor && <Rozet renk="var(--sari)">Öne çıkan</Rozet>}{b.ornek ? <Rozet renk="#9aa3b8">Örnek</Rozet> : <Ornek />}</div>
         <h1 style={{ fontSize: 28, letterSpacing: '-.02em', marginTop: 8 }}>{b.ad}</h1>
         <div className="kucuk mut" style={{ marginTop: 2 }}><Puan p={b.puan} n={b.yorum} />{b.puan && <span className="ayrac" />}{b.kategori}{b.acik != null && <><span className="ayrac" /><span className={b.acik ? 'acik' : 'kapali'}>{b.acik ? 'Şimdi açık' : 'Kapalı'}</span></>}</div>
       </div>

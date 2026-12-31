@@ -191,7 +191,8 @@ export function Profil({ id }) {
   return (
     <div>
       <Ust baslik={ben ? 'Profilim' : u.ad} sag={ben && <button className="ib" aria-label="Ayarlar" onClick={() => git('ayarlar')}><Ikon ad="Settings" size={19} /></button>} geriYok={ben} />
-      <div className="pad" style={{ paddingTop: 16 }}>
+      <div className="row" style={{ alignItems: 'flex-start', gap: 0 }}>
+      <div className="pad grow" style={{ paddingTop: 16, paddingRight: ben ? 8 : 16 }}>
         <div className="row" style={{ gap: 16 }}>
           <Avatar u={u} size={84} halka />
           <div className="grow row" style={{ justifyContent: 'space-around', textAlign: 'center' }}>
@@ -206,10 +207,11 @@ export function Profil({ id }) {
             : <><button className={'btn kucuk grow' + (takip ? ' ikinci' : '')} onClick={() => islem.takip(u.id)}>{takip ? 'Takiptesin' : 'Takip et'}</button><button className="btn ikinci kucuk grow" onClick={() => git('sohbet', { id: u.id, kisi: u.id, ad: u.ad })}>Mesaj</button></>}
         </div>
       </div>
-      {ben && <div className="kart" style={{ margin: '16px 16px 0' }}>
-        {[['ShoppingBag', 'Siparişlerim', () => git('siparislerim')], ['Store', demo || profil?.role === 'business' ? 'İşletme paneli' : 'İşletme ya da usta olarak ekle', () => git('panel')], ...(yonetici ? [['ShieldCheck', 'Yönetim paneli', () => git('yonetim')]] : []), ['MapPinned', `İl değiştir (şu an ${IL[s.il].ad})`, () => git('ilsec')]].map(([ik, t, f2]) => (
-          <button key={t} className="menu-s" onClick={f2}><span className="yuv" style={{ color: 'var(--acc)' }}><Ikon ad={ik} size={18} /></span><b className="grow">{t}</b><Ikon ad="ChevronRight" size={18} color="var(--mut)" /></button>))}
-      </div>}
+      {ben && <nav className="pr-ray" aria-label="Kısa yollar">
+        {[['ShoppingBag', 'Siparişler', () => git('siparislerim')], ['Store', demo || profil?.role === 'business' ? 'İşletme' : 'İşletme ekle', () => git('panel')], ...(yonetici ? [['ShieldCheck', 'Yönetim', () => git('yonetim')]] : []), ['MapPinned', 'İl', () => git('ilsec')]].map(([ik, t, f2]) => (
+          <button key={t} onClick={f2} aria-label={t}><span className="cam-ib"><Ikon ad={ik} size={19} /></span>{t}</button>))}
+      </nav>}
+      </div>
       <div style={{ height: 18 }} />
       {postlar.length ? <div className="kucukgrid">{postlar.map((p) => <IzgaraBtn key={p.id} p={p} />)}</div> : <Bos ikon="Camera" baslik={ben ? 'İlk fotoğrafını paylaş' : 'Henüz paylaşım yok'}>{ben && <button className="btn kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Paylaş</button>}</Bos>}
       <Sheet acik={duz} kapat={() => setDuz(false)} baslik="Profili düzenle">

@@ -65,6 +65,17 @@ function Genel({ il }) {
   </>);
 }
 
+function OrnekReklamAnahtar() {
+  const { s, set } = useApp();
+  const acik = !!s.ornekReklam;
+  return (
+    <div className="kart kart-p row" style={{ margin: '0 16px 12px', borderColor: acik ? 'rgba(255,201,77,.45)' : undefined }}>
+      <div className="grow"><b>Örnek reklamları göster</b><div className="kucuk mut">Büyük panoda, şeritlerde, listelerde ve haritada "Örnek" etiketli deneme reklamları ve öne çıkan işletmeler görünür. Yalnızca bu telefonda görünür, kimseye gösterilmez ve kayda geçmez.</div></div>
+      <button className={'btn kucuk' + (acik ? '' : ' ikinci')} onClick={() => set((o) => ({ ornekReklam: !o.ornekReklam }))}>{acik ? 'Açık' : 'Kapalı'}</button>
+    </div>
+  );
+}
+
 function Reklamlar({ il }) {
   const { say } = useApp();
   const [f, setF] = useState('bekleyen');
@@ -81,6 +92,7 @@ function Reklamlar({ il }) {
   const g = l.filter((x) => (f === 'bekleyen' ? x.durum === 'tutuldu' && !sure(x) : f === 'odendi' ? x.durum === 'odendi' : true));
   const D = { tutuldu: ['Ödeme bekliyor', '#5ec2ff'], odendi: ['Ödendi', 'var(--ok)'], iptal: ['İptal', 'var(--mut)'], iade: ['İade', 'var(--mut)'] };
   return (<>
+    <OrnekReklamAnahtar />
     <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>İşletmeler takvimden gün ya da dönem seçip öder. Kartla ödeme açıkken ödeme kendiliğinden işlenir. Açık değilken ödemeyi aldığında "Ödendi" de; ödenmeyen yer süresi dolunca kendiliğinden boşalır.</p>
     <div className="hs ciplar">{[['bekleyen', 'Ödeme bekleyen'], ['odendi', 'Ödenen'], ['hepsi', 'Tümü']].map(([v, a]) => <button key={v} className={'cip' + (f === v ? ' on' : '')} onClick={() => setF(v)}>{a}</button>)}</div>
     {g.length ? <div className="liste">{g.map((x) => { const [dA, dR] = sure(x) ? ['Süresi doldu', 'var(--mut)'] : D[x.durum] || D.tutuldu; return (

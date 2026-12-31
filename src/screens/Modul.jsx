@@ -41,7 +41,7 @@ function Vitrinler({ id, ad }) {
         <button key={b.id} className={'satir' + (b.sponsor ? ' one-cikan' : '')} onClick={() => git('isletme', { id: b.id })}>
           <div className="satir-g"><Pic src={b.foto} art={b.art} /></div>
           <div className="grow">
-            <div className="row" style={{ gap: 8 }}>{b.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}{b.acik != null && <span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span>}</div>
+            <div className="row" style={{ gap: 8 }}>{b.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}{b.ornek && <span className="ornek">Örnek</span>}{b.acik != null && <span className={b.acik ? 'kucuk acik' : 'kucuk kapali'}>{b.acik ? 'Açık' : 'Kapalı'}</span>}</div>
             <b>{b.ad}</b>
             <div className="m"><Puan p={b.puan} n={b.yorum} />{b.puan && <span className="ayrac" />}{b.kategori}{b.mesafe ? <><span className="ayrac" />{b.mesafe} km</> : b.ilce ? <><span className="ayrac" />{b.ilce}</> : null}</div>
             {id === 'sofra' && <div className="m">{b.teslimat ? `Adrese teslim${b.sure ? ' ' + b.sure : ''} · Min. ${para(b.min)}` : 'Yalnızca gel al'}</div>}
@@ -194,7 +194,7 @@ function Usta({ id, ad }) {
       <div className="liste" style={{ paddingTop: 8 }}>{l.map((u) => (
         <div key={u.id} className={'satir' + (u.sponsor ? ' one-cikan' : '')}>
           <Avatar u={{ ad: u.ad, renk: '#f4a261' }} size={48} />
-          <div className="grow">{u.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}<b style={{ display: 'block' }}>{u.ad}</b><div className="m">{u.alan}{u.ilce && ' · ' + u.ilce}</div>{u.puan && <div className="m"><Puan p={u.puan} /> · {u.is} iş</div>}</div>
+          <div className="grow">{u.sponsor && <span className="one-rozet"><Ikon ad="Crown" size={10} />Öne çıkan</span>}{u.ornek && <span className="ornek" style={{ marginLeft: 4 }}>Örnek</span>}<b style={{ display: 'block' }}>{u.ad}</b><div className="m">{u.alan}{u.ilce && ' · ' + u.ilce}</div>{u.puan && <div className="m"><Puan p={u.puan} /> · {u.is} iş</div>}</div>
           <button className="ib" aria-label="Mesaj" onClick={() => git('sohbet', { id: 'usta-' + u.id, kisi: u.sahip, ad: u.ad })}><Ikon ad="MessageCircle" size={17} /></button>
           <a className="ib" href={'tel:' + u.tel.replace(/\D/g, '')} aria-label="Ara"><Ikon ad="Phone" size={17} /></a>
         </div>))}</div>

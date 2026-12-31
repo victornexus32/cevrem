@@ -348,7 +348,7 @@ img { display: block; }
 /* ---- Harita: tam ekran, cam katmanlar ---- */
 .hr-tam { position: fixed; inset: 0; z-index: 45; max-width: 480px; margin: 0 auto; background: #0b0d14; }
 .hr-tam .hr-harita { position: absolute; inset: 0; }
-.hr-tam.gece .hr-harita { filter: saturate(1.15) contrast(1.05); }
+.hr-tam.gece .maplibregl-canvas { filter: brightness(.58) saturate(1.25) contrast(1.08) hue-rotate(-8deg); }
 .hr-tam.gece::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 40% at 50% 100%, rgba(255,140,60,.22), transparent 70%), radial-gradient(70% 35% at 50% 0%, rgba(70,100,255,.20), transparent 70%); }
 .hr-ust-k { position: absolute; left: 0; right: 0; top: 0; z-index: 3; padding: calc(var(--b3) + var(--ust)) var(--b4) 0; display: flex; flex-direction: column; gap: var(--b3); pointer-events: none; }
 .hr-ust-k > * { pointer-events: auto; }
@@ -362,3 +362,10 @@ img { display: block; }
 /* büyük panoda yazı, görselin üstünde cam katman içinde okunur kalsın */
 .buyuk-pano .afis-m { left: 12px; right: 12px; bottom: 12px; padding: 12px 16px 16px; border-radius: 20px; background: rgba(14,16,26,.5); backdrop-filter: var(--cam-blur); -webkit-backdrop-filter: var(--cam-blur); border: 1px solid var(--cam-k); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
 .buyuk-pano .afis-m b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* maplibre kendi css'inde .maplibregl-map'e position:relative verir; bu, kutunun yüksekliğini sıfırlayıp haritayı siyah bırakıyordu */
+.hr-kutu .hr-harita.maplibregl-map, .hr-tam .hr-harita.maplibregl-map, .hr-harita.maplibregl-map { position: absolute !important; inset: 0; width: 100%; height: 100%; }
+/* profil: kısa yol düğmeleri sağda dikey */
+.pr-ray { flex: none; padding: 16px 12px 0 0; display: flex; flex-direction: column; gap: 8px; }
+.pr-ray button { width: 52px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--mut); line-height: 1.1; text-align: center; }
+.pr-ray button span.cam-ib { width: 44px; height: 44px; border-radius: 16px; color: var(--acc); }
