@@ -43,10 +43,10 @@ OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm
 
 def overpass(q):
     son = None
-    for tur in range(2):
+    for tur in range(1):
         for u in OVERPASS:
             try:
-                j = json.loads(al(u, timeout=400, veri=urllib.parse.urlencode({'data': q}).encode(), dene=1))
+                j = json.loads(al(u, timeout=240, veri=urllib.parse.urlencode({'data': q}).encode(), dene=1))
                 return j.get('elements', [])
             except Exception as e:  # noqa
                 son = e
@@ -354,6 +354,7 @@ def main():
         if SADECE and k['il'] not in SADECE:
             continue
         gtfs.setdefault(k['il'], []).extend(gtfs_il(k))
+    json.dump(rapor, open(os.path.join(CIKTI, 'rapor.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     iller = SADECE or [f'{i:02d}' for i in range(1, 82)]
     for il in iller:
         try:
@@ -365,6 +366,7 @@ def main():
         resmi = {x['tur'] for x in g if x['seferler']} or {x['tur'] for x in g}
         if osm is None and not g:
             rapor['iller'][il] = {'hata': hata}
+            json.dump(rapor, open(os.path.join(CIKTI, 'rapor.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
             continue  # dosya yazılmaz; uygulama eski veriyi korur
         satir = g + [x for x in (osm or []) if x['tur'] not in resmi]
         json.dump({'il': il, 'zaman': rapor['zaman'], 'satir': satir}, open(os.path.join(CIKTI, f'{il}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
@@ -373,6 +375,7 @@ def main():
             say[x['tur']] = say.get(x['tur'], 0) + 1
         rapor['iller'][il] = {'turler': say, 'saatli': sum(1 for x in satir if x['seferler']), 'osm_hata': hata}
         print(il, say, flush=True)
+        json.dump(rapor, open(os.path.join(CIKTI, 'rapor.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         time.sleep(3)
     json.dump(rapor, open(os.path.join(CIKTI, 'rapor.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 

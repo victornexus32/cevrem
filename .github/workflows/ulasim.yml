@@ -19,14 +19,20 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Topla
-        run: python3 ulasim/topla.py cikti
-      - name: ulasim-veri dalına yaz
+      - name: Topla (ilerleme her 5 dakikada bir ulasim-veri dalına yazılır)
         run: |
-          cd cikti
-          git init -q -b ulasim-veri
-          git config user.name "cevrem-veri"
-          git config user.email "cevrem-veri@users.noreply.github.com"
-          git add -A
-          git commit -qm "Ulaşım verisi $(date -u +%F)"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ulasim-veri
+          yaz() {
+            [ -n "$(ls cikti 2>/dev/null)" ] || return 0
+            rm -rf /tmp/dal && cp -r cikti /tmp/dal && cd /tmp/dal
+            git init -q -b ulasim-veri
+            git config user.name "cevrem-veri"
+            git config user.email "cevrem-veri@users.noreply.github.com"
+            git add -A && git commit -qm "Ulaşım verisi $(date -u +%F)"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ulasim-veri || true
+            cd - >/dev/null
+          }
+          python3 ulasim/topla.py cikti &
+          PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 300; yaz; done
+          wait $PID
+          yaz
