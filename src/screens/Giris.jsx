@@ -15,12 +15,12 @@ function Onaylar({ v, setV }) {
   const [doc, setDoc] = useState(null);
   const l = (k, t) => <button type="button" className="link" style={{ fontSize: 'inherit' }} onClick={() => setDoc(k)}>{t}</button>;
   const Kutu = ({ k, children }) => (
-    <label className="row" style={{ alignItems: 'flex-start', fontSize: 14, fontWeight: 500, color: 'var(--ink)', flexDirection: 'row' }}>
+    <label className="row" style={{ alignItems: 'flex-start', fontSize: 15, fontWeight: 500, color: 'var(--ink)', flexDirection: 'row' }}>
       <input type="checkbox" checked={v[k]} onChange={(e) => setV({ ...v, [k]: e.target.checked })} style={{ width: 22, height: 22, padding: 0, flex: 'none', accentColor: 'var(--acc)' }} />
       <span>{children}</span>
     </label>);
   return (
-    <div className="kart kart-p col" style={{ gap: 14 }}>
+    <div className="kart kart-p col" style={{ gap: 16 }}>
       <Kutu k="adult">18 yaşımı doldurdum.</Kutu>
       <Kutu k="terms">{l('kosullar', 'Kullanım koşullarını')} ve {l('topluluk', 'topluluk kurallarını')} kabul ediyorum.</Kutu>
       <Kutu k="kvkk">{l('kvkk', 'KVKK aydınlatma metnini')} okudum, anladım.</Kutu>
@@ -123,7 +123,7 @@ export function HesapSil() {
     setBitti(true); await cikis();
   }
   return (<div><Ust baslik="Hesabımı sil" />
-    <div className="pad col" style={{ paddingTop: 16, gap: 14 }}>
+    <div className="pad col" style={{ paddingTop: 16, gap: 16 }}>
       {bitti ? <div className="uyari" style={{ margin: 0 }}>Hesabın ve kişisel verilerin silindi.</div> : <>
         <p>Hesabını silince profilin, fotoğrafların, paylaşımların, yorumların, mesajların, ilanların ve işletme vitrinin kalıcı olarak silinir.</p>
         <p className="kucuk mut">Siparişlerin, yasal saklama süresi boyunca (3 yıl) adın ve iletişim bilgilerin çıkarılarak saklanır. Bu işlem geri alınamaz.</p>

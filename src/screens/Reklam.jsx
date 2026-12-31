@@ -57,21 +57,21 @@ export function BuyukPano() {
   const r = l[i];
   useEffect(() => { if (r) say(r); }, [r?.id, t0]); // eslint-disable-line
   if (!r) return (
-    <div style={{ padding: '18px 16px 0' }}>
+    <div style={{ padding: '16px 16px 0' }}>
       <button className="afis anapano bos-pano" style={{ width: '100%', maxWidth: 'none', height: 'auto', aspectRatio: '16 / 11' }} onClick={() => git('panel', { sekme: 'reklam' })}>
         <div className="bos-pano-ic"><span className="reklam">Reklam alanı</span><b>{IL[s.il].ad} ekranının en büyük panosu</b><small>Günü {para(REKLAM_VARSAYILAN.gun)}. Takvimden boş gününü seç, işletmen burada 15 saniye sırayla dönsün.</small><span className="btn kucuk" style={{ marginTop: 12 }}>Reklam ver <Ikon ad="ArrowRight" size={15} /></span></div>
       </button>
     </div>);
   const ac = () => { say(r, true); if (r.bid) git('isletme', { id: r.bid }); };
   return (
-    <div style={{ padding: '18px 16px 0' }}>
+    <div style={{ padding: '16px 16px 0' }}>
       <div className="afis anapano buyuk-pano" style={{ width: '100%', maxWidth: 'none', height: 'auto', aspectRatio: '16 / 11' }}>
         <button className="bp-tik" onClick={ac} aria-label={`${r.ad} vitrinine git`}>
           <Pic key={r.id} src={r.foto} art={r.art} className="bp-foto" />
         </button>
         {l.length > 1 && <div className="bp-ilerleme">{l.map((x, j) => <i key={x.id}><b key={j === i ? t0 : 'x'} className={j < i ? 'dolu' : j === i ? 'akan' : ''} style={j === i ? { animationDuration: SURE + 'ms' } : null} /></i>)}</div>}
         <div className="ets" style={{ top: l.length > 1 ? 20 : 12 }}><span className="reklam">Reklam</span>{(r.ornek || demo) && <span className="ornek" style={{ background: 'rgba(0,0,0,.5)', color: '#ddd' }}>Örnek</span>}</div>
-        <div className="afis-m" style={{ pointerEvents: 'none' }}><small>{r.ad}</small><b style={{ fontSize: 22 }}>{r.baslik}</b><span className="btn kucuk" style={{ marginTop: 10 }}>Vitrine git <Ikon ad="ArrowRight" size={15} /></span></div>
+        <div className="afis-m" style={{ pointerEvents: 'none' }}><small>{r.ad}</small><b style={{ fontSize: 20, lineHeight: 1.2 }}>{r.baslik}</b><span className="btn kucuk" style={{ marginTop: 8 }}>Vitrine git <Ikon ad="ArrowRight" size={15} /></span></div>
         {l.length > 1 && <><button className="bp-ok sol" aria-label="Önceki reklam" onClick={() => setI(i - 1)}><Ikon ad="ChevronLeft" size={18} /></button><button className="bp-ok sag" aria-label="Sonraki reklam" onClick={() => setI(i + 1)}><Ikon ad="ChevronRight" size={18} /></button></>}
       </div>
     </div>
@@ -103,7 +103,7 @@ export function SeritReklam({ style }) {
 export function ReklamPanel({ b }) {
   const [t, setT] = useState('pano');
   return (<div>
-    <div className="sekmeli" style={{ margin: '0 0 14px' }}>{[['pano', 'Reklam panosu'], ['one', 'Öne çıkarma'], ['sip', 'Reklamlarım']].map(([v, l]) => <button key={v} className={t === v ? 'on' : ''} onClick={() => setT(v)}>{l}</button>)}</div>
+    <div className="sekmeli" style={{ margin: '0 0 16px' }}>{[['pano', 'Reklam panosu'], ['one', 'Öne çıkarma'], ['sip', 'Reklamlarım']].map(([v, l]) => <button key={v} className={t === v ? 'on' : ''} onClick={() => setT(v)}>{l}</button>)}</div>
     {t === 'pano' && <PanoTakvim b={b} bitti={() => setT('sip')} />}
     {t === 'one' && <OneTakvim b={b} bitti={() => setT('sip')} />}
     {t === 'sip' && <Siparislerim b={b} />}
@@ -140,7 +140,7 @@ function useTakvim(b, ay) {
 function AyGezgin({ ay, setAy, en = 3 }) {
   const bu = ayBasi(bugunTR());
   const fark = (ay.getFullYear() - bu.getFullYear()) * 12 + ay.getMonth() - bu.getMonth();
-  return (<div className="row" style={{ justifyContent: 'space-between', marginBottom: 10 }}>
+  return (<div className="row" style={{ justifyContent: 'space-between', marginBottom: 8 }}>
     <button className="ib" aria-label="Önceki ay" disabled={fark <= 0} onClick={() => setAy(new Date(ay.getFullYear(), ay.getMonth() - 1, 1))}><Ikon ad="ChevronLeft" size={18} /></button>
     <b style={{ fontSize: 17 }}>{AY_AD[ay.getMonth()]} {ay.getFullYear()}</b>
     <button className="ib" aria-label="Sonraki ay" disabled={fark >= en} onClick={() => setAy(new Date(ay.getFullYear(), ay.getMonth() + 1, 1))}><Ikon ad="ChevronRight" size={18} /></button>
@@ -199,7 +199,7 @@ function PanoTakvim({ b, bitti }) {
         </button>);
       })}
     </div>
-    <div className="row kucuk mut" style={{ gap: 12, flexWrap: 'wrap', margin: '10px 2px 14px' }}>
+    <div className="row kucuk mut" style={{ gap: 12, flexWrap: 'wrap', margin: '8px 2px 16px' }}>
       <span><i className="lej l-bos" />Boş</span><span><i className="lej l-az" />Az yer</span><span><i className="lej l-dolu" />Dolu</span><span><i className="lej l-benim" />Senin</span>
     </div>
     {sec.length > 0 && <div className="form" style={{ padding: 0 }}>
@@ -268,7 +268,7 @@ function OneTakvim({ b, bitti }) {
     <AyGezgin ay={ay} setAy={setAy} />
     {!l ? <p className="kucuk mut">Yükleniyor…</p> : <div className="liste" style={{ padding: 0 }}>
       {l.filter((x) => x.donem === 'ay').map(satir)}
-      <div className="bolge-b" style={{ padding: '6px 2px' }}>Haftalar</div>
+      <div className="bolge-b" style={{ padding: '8px 2px' }}>Haftalar</div>
       {l.filter((x) => x.donem === 'hafta' && x.bitis > bugun).sort((x, y) => (x.baslangic < y.baslangic ? -1 : 1)).map(satir)}
     </div>}
     <Odeme sip={odeme} kapat={() => { setOdeme(null); bitti(); }} />
@@ -303,8 +303,8 @@ function Siparislerim({ b }) {
           <div className="grow"><b>{x.tablo === 'one' ? `${x.donem === 'ay' ? 'Aylık' : 'Haftalık'} öne çıkarma` : 'Reklam panosu'}</b>
             <div className="m">{x.tablo === 'one' ? `${gunAd(x.baslangic)} - ${gunAd(iso(new Date(new Date(x.bitis + 'T12:00').getTime() - 864e5)))}` : (x.gunler || []).map(gunAd).join(', ')} · {para(x.tutar)}</div></div>
           <Rozet renk={dR}>{dA}</Rozet></div>
-        {x.tablo === 'reklam' && x.durum === 'odendi' && sayac[x.id] && <div className="row kucuk mut" style={{ gap: 14, marginTop: 8 }}><span><Ikon ad="Eye" size={13} /> {sayac[x.id].g.toLocaleString('tr-TR')} görülme</span><span><Ikon ad="ArrowRight" size={13} /> {sayac[x.id].t.toLocaleString('tr-TR')} vitrin ziyareti</span></div>}
-        {x.durum === 'tutuldu' && !sure && <div className="row" style={{ gap: 8, marginTop: 10 }}>
+        {x.tablo === 'reklam' && x.durum === 'odendi' && sayac[x.id] && <div className="row kucuk mut" style={{ gap: 16, marginTop: 8 }}><span><Ikon ad="Eye" size={13} /> {sayac[x.id].g.toLocaleString('tr-TR')} görülme</span><span><Ikon ad="ArrowRight" size={13} /> {sayac[x.id].t.toLocaleString('tr-TR')} vitrin ziyareti</span></div>}
+        {x.durum === 'tutuldu' && !sure && <div className="row" style={{ gap: 8, marginTop: 8 }}>
           <button className="btn kucuk" onClick={() => setOdeme({ tablo: x.tablo, id: x.id, tutar: x.tutar, aciklama: x.tablo === 'one' ? 'Öne çıkarma' : 'Reklam panosu' })}>Öde · {para(x.tutar)}</button>
           <button className="btn ikinci kucuk" onClick={() => vazgec(x)}>Vazgeç</button></div>}
       </div>); })}

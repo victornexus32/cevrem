@@ -28,7 +28,7 @@ export function Kesfet() {
   const l = tumPostlar(s, veri).filter((p) => !(s.gizli || {})[p.id]);
   return (
     <div>
-      <Ust baslik="Keşfet" alt={`${ilden(IL[s.il].ad)} fotoğraflar ve check-in'ler`} sag={<div className="sekmeli" style={{ margin: 0, padding: 3 }}>{[['akis', 'Rows3'], ['izgara', 'Grid3x3']].map(([v, ik]) => <button key={v} style={{ padding: '6px 10px' }} className={g === v ? 'on' : ''} onClick={() => setG(v)} aria-label={v}><Ikon ad={ik} size={17} /></button>)}</div>} geriYok />
+      <Ust baslik="Keşfet" alt={`${ilden(IL[s.il].ad)} fotoğraflar ve check-in'ler`} sag={<div className="sekmeli" style={{ margin: 0, padding: 4 }}>{[['akis', 'Rows3'], ['izgara', 'Grid3x3']].map(([v, ik]) => <button key={v} style={{ padding: '8px 8px' }} className={g === v ? 'on' : ''} onClick={() => setG(v)} aria-label={v}><Ikon ad={ik} size={17} /></button>)}</div>} geriYok />
       {g === 'akis' ? l.map((p) => <Gonderi key={p.id} p={p} />) : <div className="kucukgrid">{l.map((p) => <IzgaraBtn key={p.id} p={p} />)}</div>}
       {!l.length && <Bos ikon="Camera" baslik="Henüz paylaşım yok" metin="Bu ilde ilk fotoğrafı sen paylaş." />}
     </div>
@@ -95,8 +95,8 @@ export function PostDetay({ id }) {
     <div>
       <Ust baslik="Gönderi" />
       <Gonderi p={p} tek />
-      <div className="pad col" style={{ gap: 14, paddingTop: 8 }}>
-        {yorumlar.map((y, i) => { const u = kullanici(y.uid) || { ad: y.ad }; return <div key={i} className="row" style={{ alignItems: 'flex-start' }}><Avatar u={u} size={32} /><div><b className="kucuk">{u?.ad}</b><div style={{ fontSize: 14 }}>{y.m}</div></div></div>; })}
+      <div className="pad col" style={{ gap: 16, paddingTop: 8 }}>
+        {yorumlar.map((y, i) => { const u = kullanici(y.uid) || { ad: y.ad }; return <div key={i} className="row" style={{ alignItems: 'flex-start' }}><Avatar u={u} size={32} /><div><b className="kucuk">{u?.ad}</b><div style={{ fontSize: 15 }}>{y.m}</div></div></div>; })}
         {!yorumlar.length && <p className="mut kucuk">İlk yorumu sen yaz.</p>}
       </div>
       <form className="alt-bar row" onSubmit={gonder}><input value={t} onChange={(e) => setT(e.target.value)} placeholder="Yorum yaz…" aria-label="Yorum" /><button className="ib" style={{ background: 'var(--acc)' }} aria-label="Gönder"><Ikon ad="ArrowUp" size={19} color="#fff" /></button></form>
@@ -138,9 +138,9 @@ export function Paylas({ tur = 'gonderi', isletme: bid }) {
     <div>
       <Ust baslik={BAS[t]} alt={`${IL[s.il].ad} · ${isl ? isletme(isl)?.ad + ' check-in' : 'yalnızca fotoğraf'}`} />
       {['gonderi', 'hikaye'].includes(tur) && <div className="sekmeli">{[['gonderi', 'Gönderi'], ['hikaye', 'Hikâye']].map(([v, l]) => <button key={v} className={t === v ? 'on' : ''} onClick={() => setT(v)}>{l}</button>)}</div>}
-      <div className="form" style={{ paddingTop: 6 }}>
+      <div className="form" style={{ paddingTop: 8 }}>
         <label className="foto-sec" style={t === 'hikaye' ? { aspectRatio: '9/14' } : null}>
-          {foto ? <img src={foto} alt="Seçilen fotoğraf" /> : <span className="col" style={{ alignItems: 'center', gap: 6 }}><Ikon ad={yuk ? 'Loader' : 'ImagePlus'} size={34} />{yuk ? 'Hazırlanıyor…' : 'Fotoğraf seç'}<small className="mut">{fotoZorunlu ? 'Video paylaşılamaz' : 'İsteğe bağlı'}</small></span>}
+          {foto ? <img src={foto} alt="Seçilen fotoğraf" /> : <span className="col" style={{ alignItems: 'center', gap: 8 }}><Ikon ad={yuk ? 'Loader' : 'ImagePlus'} size={34} />{yuk ? 'Hazırlanıyor…' : 'Fotoğraf seç'}<small className="mut">{fotoZorunlu ? 'Video paylaşılamaz' : 'İsteğe bağlı'}</small></span>}
           <input type="file" accept="image/*" onChange={sec} aria-label="Fotoğraf seç" />
         </label>
         {t === 'kayip' && <div className="sekmeli" style={{ margin: 0 }}>{['Kayıp', 'Bulundu'].map((v) => <button key={v} className={durum === v ? 'on' : ''} onClick={() => setDurum(v)}>{v}</button>)}</div>}
@@ -191,22 +191,22 @@ export function Profil({ id }) {
   return (
     <div>
       <Ust baslik={ben ? 'Profilim' : u.ad} sag={ben && <button className="ib" aria-label="Ayarlar" onClick={() => git('ayarlar')}><Ikon ad="Settings" size={19} /></button>} geriYok={ben} />
-      <div className="pad" style={{ paddingTop: 18 }}>
-        <div className="row" style={{ gap: 18 }}>
+      <div className="pad" style={{ paddingTop: 16 }}>
+        <div className="row" style={{ gap: 16 }}>
           <Avatar u={u} size={84} halka />
           <div className="grow row" style={{ justifyContent: 'space-around', textAlign: 'center' }}>
-            {[[postlar.length, 'gönderi'], [demo ? (ben ? 0 : 120 + postlar.length * 13) : sayi?.followers ?? '—', 'takipçi'], [demo ? (ben ? Object.keys(s.takip).length : 87) : sayi?.following ?? '—', 'takip']].map(([n, l]) => <div key={l}><b style={{ fontSize: 19 }}>{n}</b><div className="kucuk mut">{l}</div></div>)}
+            {[[postlar.length, 'gönderi'], [demo ? (ben ? 0 : 120 + postlar.length * 13) : sayi?.followers ?? '—', 'takipçi'], [demo ? (ben ? Object.keys(s.takip).length : 87) : sayi?.following ?? '—', 'takip']].map(([n, l]) => <div key={l}><b style={{ fontSize: 20 }}>{n}</b><div className="kucuk mut">{l}</div></div>)}
           </div>
         </div>
-        <h2 style={{ fontSize: 18, marginTop: 12 }}>{u.ad}</h2>
+        <h2 style={{ fontSize: 17, marginTop: 12 }}>{u.ad}</h2>
         <p className="kucuk mut">@{u.kadi} · {IL[s.il].ad}</p>
-        {(ben ? s.ben.bio : '') && <p style={{ marginTop: 6 }}>{s.ben.bio}</p>}
-        <div className="row" style={{ marginTop: 14, gap: 8 }}>
+        {(ben ? s.ben.bio : '') && <p style={{ marginTop: 8 }}>{s.ben.bio}</p>}
+        <div className="row" style={{ marginTop: 16, gap: 8 }}>
           {ben ? <button className="btn ikinci kucuk grow" onClick={() => { setF(s.ben); setDuz(true); }}>Profili düzenle</button>
             : <><button className={'btn kucuk grow' + (takip ? ' ikinci' : '')} onClick={() => islem.takip(u.id)}>{takip ? 'Takiptesin' : 'Takip et'}</button><button className="btn ikinci kucuk grow" onClick={() => git('sohbet', { id: u.id, kisi: u.id, ad: u.ad })}>Mesaj</button></>}
         </div>
       </div>
-      {ben && <div className="kart" style={{ margin: '18px 16px 0' }}>
+      {ben && <div className="kart" style={{ margin: '16px 16px 0' }}>
         {[['ShoppingBag', 'Siparişlerim', () => git('siparislerim')], ['Store', demo || profil?.role === 'business' ? 'İşletme paneli' : 'İşletme ya da usta olarak ekle', () => git('panel')], ...(yonetici ? [['ShieldCheck', 'Yönetim paneli', () => git('yonetim')]] : []), ['MapPinned', `İl değiştir (şu an ${IL[s.il].ad})`, () => git('ilsec')]].map(([ik, t, f2]) => (
           <button key={t} className="menu-s" onClick={f2}><span className="yuv" style={{ color: 'var(--acc)' }}><Ikon ad={ik} size={18} /></span><b className="grow">{t}</b><Ikon ad="ChevronRight" size={18} color="var(--mut)" /></button>))}
       </div>}
@@ -255,9 +255,9 @@ function SohbetDemo({ id }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100dvh' }}>
       <Ust baslik={ad} alt="Hakaret ve tehdit içeren mesajlar engellenir" />
-      <div className="pad col grow" style={{ paddingTop: 14, gap: 8 }}>
+      <div className="pad col grow" style={{ paddingTop: 16, gap: 8 }}>
         {!l.length && <p className="kucuk mut" style={{ textAlign: 'center' }}>{ad} ile ilk mesajını yaz.</p>}
-        {l.map((m, i) => <div key={i} style={{ alignSelf: m.ben ? 'flex-end' : 'flex-start', maxWidth: '78%', background: m.ben ? 'linear-gradient(135deg,#ff8a3d,#ff6a4d)' : 'var(--kart2)', padding: '9px 13px', borderRadius: 18, borderBottomRightRadius: m.ben ? 6 : 18 }}>{m.m}</div>)}
+        {l.map((m, i) => <div key={i} style={{ alignSelf: m.ben ? 'flex-end' : 'flex-start', maxWidth: '78%', background: m.ben ? 'linear-gradient(135deg,#ff8a3d,#ff6a4d)' : 'var(--kart2)', padding: '8px 12px', borderRadius: 18, borderBottomRightRadius: m.ben ? 6 : 18 }}>{m.m}</div>)}
         <div ref={son} />
       </div>
       <form className="alt-bar row" onSubmit={gonder}><input value={t} onChange={(e) => setT(e.target.value)} placeholder="Mesaj yaz…" aria-label="Mesaj" /><button className="ib" style={{ background: 'var(--acc)' }} aria-label="Gönder"><Ikon ad="ArrowUp" size={19} color="#fff" /></button></form>

@@ -38,19 +38,19 @@ export function PanelCanli({ sekme }) {
   return (
     <div>
       <Ust baslik="İşletme paneli" alt={b.ad} />
-      <div className="pad row" style={{ paddingTop: 10, gap: 8 }}>
+      <div className="pad row" style={{ paddingTop: 8, gap: 8 }}>
         {liste.length > 1 ? <select value={b.id} onChange={(e) => setBid(e.target.value)} className="grow">{liste.map((x) => <option key={x.id} value={x.id}>{x.ad} · {IL[x.il]?.ad}</option>)}</select> : <b className="grow">{b.ad} <span className="kucuk mut">· {IL[b.il]?.ad}</span></b>}
         <Rozet renk={dRenk}>{dAd}</Rozet>
         <button className="btn ikinci kucuk" onClick={() => setYeni(true)} aria-label="Yeni işletme ekle"><Ikon ad="Plus" size={16} /></button>
       </div>
-      {b.durum !== 'onayli' && <div className="uyari" style={{ margin: '10px 16px 0' }}>{b.durum === 'red' || b.durum === 'askida' ? <>Bu kayıt yayında değil.{b.status_note ? ' Not: ' + b.status_note : ''} Bilgileri düzeltip kaydedersen yeniden incelenir.</> : <>İşletmen incelemede. Yasal bilgilerini eksiksiz girdiğinde yönetim onaylar, sonra {IL[b.il]?.ad} ekranında görünür.</>}</div>}
-      {durum && !durum.commerce && <div className="uyari" style={{ margin: '10px 16px 0' }}>Sipariş sistemi henüz açılmadı. Vitrinin hazırlanabilir, sipariş alma açılınca sana haber veririz.</div>}
-      <div className="hs ciplar" style={{ paddingTop: 12 }}>{sekmeler.map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
+      {b.durum !== 'onayli' && <div className="uyari" style={{ margin: '8px 16px 0' }}>{b.durum === 'red' || b.durum === 'askida' ? <>Bu kayıt yayında değil.{b.status_note ? ' Not: ' + b.status_note : ''} Bilgileri düzeltip kaydedersen yeniden incelenir.</> : <>İşletmen incelemede. Yasal bilgilerini eksiksiz girdiğinde yönetim onaylar, sonra {IL[b.il]?.ad} ekranında görünür.</>}</div>}
+      {durum && !durum.commerce && <div className="uyari" style={{ margin: '8px 16px 0' }}>Sipariş sistemi henüz açılmadı. Vitrinin hazırlanabilir, sipariş alma açılınca sana haber veririz.</div>}
+      <div className="hs ciplar" style={{ paddingTop: 12 }}>{sekmeler.map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
       {t === 'ozet' && <Ozet b={b} />}
       {t === 'siparis' && <Siparisler b={b} />}
       {t === 'menu' && <Menu b={b} />}
       {t === 'kampanya' && <Kampanya b={b} />}
-      {t === 'reklam' && <div className="pad" style={{ paddingTop: 14 }}><ReklamPanel b={b} /></div>}
+      {t === 'reklam' && <div className="pad" style={{ paddingTop: 16 }}><ReklamPanel b={b} /></div>}
       {t === 'vitrin' && <Vitrin b={b} />}
       {t === 'yasal' && <Yasal b={b} />}
     </div>
@@ -89,7 +89,7 @@ function BizKur({ ilk, kapat, bitti, rol }) {
       {f.tur === 'sofra' && <>
         <label className="row"><input type="checkbox" checked={f.delivers} onChange={d('delivers')} style={{ width: 'auto' }} /> Adrese teslim ediyorum</label>
         <label className="row"><input type="checkbox" checked={f.pickup} onChange={d('pickup')} style={{ width: 'auto' }} /> Gel al yapılabilir</label>
-        <div className="row" style={{ gap: 10 }}><label className="grow">En az sepet (TL)<input type="number" value={f.min} onChange={d('min')} /></label><label className="grow">Teslim ücreti (TL)<input type="number" value={f.ucret} onChange={d('ucret')} /></label></div>
+        <div className="row" style={{ gap: 8 }}><label className="grow">En az sepet (TL)<input type="number" value={f.min} onChange={d('min')} /></label><label className="grow">Teslim ücreti (TL)<input type="number" value={f.ucret} onChange={d('ucret')} /></label></div>
       </>}
       <div className="kart kart-p kucuk mut">Vitrin açmak ve sipariş almak ücretsizdir. Kaydın, yasal bilgilerin girildikten sonra yönetim tarafından incelenir ve onaylanınca seçtiğin ilin ekranında görünür.</div>
       <button className="btn tam" disabled={yuk} onClick={kaydet}>{yuk ? 'Kaydediliyor…' : 'Kaydet ve devam et'}</button>
@@ -177,7 +177,7 @@ function Menu({ b }) {
     <label>Bölüm<input value={f.section || ''} placeholder={b.tur === 'sofra' ? 'Ör. Kebaplar' : 'Ör. Saç'} onChange={(e) => setF({ ...f, section: e.target.value })} /></label>
     <label>Açıklama<input value={f.description || ''} maxLength={140} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
     <label>Fiyat (TL)<input type="number" value={f.price ?? ''} onChange={(e) => setF({ ...f, price: e.target.value })} /></label>
-    <div className="row" style={{ gap: 10 }}><button className="btn ikinci grow" onClick={() => setF(null)}>Vazgeç</button><button className="btn grow" onClick={kaydet}>Kaydet</button></div>
+    <div className="row" style={{ gap: 8 }}><button className="btn ikinci grow" onClick={() => setF(null)}>Vazgeç</button><button className="btn grow" onClick={kaydet}>Kaydet</button></div>
   </div>);
   return (<div className="pad">
     {!l.length && <Bos ikon="BookOpen" baslik="Liste boş" metin="İlk ürününü ya da hizmetini ekle." />}
@@ -186,7 +186,7 @@ function Menu({ b }) {
         <span className="kucuk mut">{m.active ? 'Satışta' : 'Kapalı'}</span>
         <button className={'anahtar' + (m.active ? ' on' : '')} aria-label="Satış durumu" onClick={() => ac(m)} />
         <button className="ikon-b" aria-label="Sil" onClick={() => sil(m)}><Ikon ad="Trash2" size={16} /></button></div>))}
-    <button className="btn ikinci tam" style={{ marginTop: 14 }} onClick={() => setF({})}><Ikon ad="Plus" size={16} />Ekle</button>
+    <button className="btn ikinci tam" style={{ marginTop: 16 }} onClick={() => setF({})}><Ikon ad="Plus" size={16} />Ekle</button>
   </div>);
 }
 
@@ -277,7 +277,7 @@ function Vitrin({ b }) {
     {b.tur === 'sofra' && <>
       <label className="row"><input type="checkbox" checked={f.delivers} onChange={d('delivers')} style={{ width: 'auto' }} /> Adrese teslim</label>
       <label className="row"><input type="checkbox" checked={f.pickup} onChange={d('pickup')} style={{ width: 'auto' }} /> Gel al</label>
-      <div className="row" style={{ gap: 10 }}><label className="grow">En az sepet<input type="number" value={f.min_basket} onChange={d('min_basket')} /></label><label className="grow">Teslim ücreti<input type="number" value={f.delivery_fee} onChange={d('delivery_fee')} /></label></div>
+      <div className="row" style={{ gap: 8 }}><label className="grow">En az sepet<input type="number" value={f.min_basket} onChange={d('min_basket')} /></label><label className="grow">Teslim ücreti<input type="number" value={f.delivery_fee} onChange={d('delivery_fee')} /></label></div>
     </>}
     <div className="kart kart-p kucuk mut">Vitrin açmak ve sipariş almak ücretsizdir. Uygulamada ücretli olan yalnızca reklam panoları ve öne çıkarmadır.</div>
     <button className="btn tam" disabled={yuk} onClick={kaydet}>{yuk ? 'Kaydediliyor…' : 'Kaydet'}</button>

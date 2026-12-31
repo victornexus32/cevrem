@@ -32,17 +32,17 @@ export function KampanyaDetay({ id }) {
         <h1 style={{ fontSize: 28, marginTop: 8, letterSpacing: '-.02em' }}>{k.baslik}</h1>
         <button className="kucuk mut" onClick={() => git('isletme', { id: b.id })}>{b?.ad} · Son gün {tarihYaz(k.son)} <Ikon ad="ChevronRight" size={13} /></button>
       </div>
-      <div className="pad col" style={{ gap: 16, paddingTop: 18 }}>
+      <div className="pad col" style={{ gap: 16, paddingTop: 16 }}>
         {k.tip === 'damga' && <div className="kart kart-p">
           <div className="row" style={{ marginBottom: 12 }}><b className="grow">Kartın</b><b style={{ color: 'var(--acc)' }}>{n}/{k.damga}</b></div>
           <div className="damgalar">{Array.from({ length: k.damga }, (_, i) => <span key={i} className={'damga' + (i < n ? ' dolu' : '')}>{i < n ? <Ikon ad="Coffee" size={18} /> : i + 1}</span>)}</div>
-          <p className="kucuk mut" style={{ marginTop: 10 }}>{k.damga - n > 0 ? `${k.damga - n} damga sonra bir tane bedava.` : 'Kartın doldu, kasada söyle.'}</p>
+          <p className="kucuk mut" style={{ marginTop: 8 }}>{k.damga - n > 0 ? `${k.damga - n} damga sonra bir tane bedava.` : 'Kartın doldu, kasada söyle.'}</p>
         </div>}
         <div className="kart kart-p" style={{ textAlign: 'center' }}>
-          <b>Kasada okut</b><p className="kucuk mut" style={{ margin: '4px 0 14px' }}>Kod her 30 saniyede yenilenir, ekran görüntüsüyle kullanılamaz.</p>
+          <b>Kasada okut</b><p className="kucuk mut" style={{ margin: '4px 0 16px' }}>Kod her 30 saniyede yenilenir, ekran görüntüsüyle kullanılamaz.</p>
           {kod ? <QR veri={kod} /> : <button className="btn" onClick={() => git('giris')}>Kodu görmek için giriş yap</button>}
           <div className="sayac" style={{ maxWidth: 220, margin: '12px auto 0' }}><b style={{ width: (sn / 30) * 100 + '%' }} /></div>
-          <div className="kucuk mut" style={{ marginTop: 6 }}>{sn} sn</div>
+          <div className="kucuk mut" style={{ marginTop: 8 }}>{sn} sn</div>
         </div>
         {!demo ? null : k.tip === 'damga' ? <button className="btn ikinci" onClick={damgala}>Önizleme: kasada okutulmuş gibi damga ekle</button>
           : <button className="btn ikinci" disabled={!!s.kuponlar[k.id]} onClick={() => { set((o) => ({ kuponlar: { ...o.kuponlar, [k.id]: Date.now() } })); say('Kupon kullanıldı'); }}>{s.kuponlar[k.id] ? 'Bu kuponu kullandın' : 'Önizleme: kasada okutulmuş gibi kullan'}</button>}

@@ -92,8 +92,8 @@ export default function Ana() {
           {[...(s.postlar || []).filter((p) => p.il === s.il), ...veri.postlar].slice(0, 6).map((p) => <button key={p.id} style={{ borderRadius: 12 }} onClick={() => git('post', { id: p.id })}><Pic src={p.foto} art={p.art} /></button>)}
         </div>
       </Bolum>
-      {!veri.canli && <p className="kucuk mut" style={{ textAlign: 'center', padding: '22px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>}
-      {veri.canli && !veri.isletmeler.length && <div className="kart kart-p" style={{ margin: '22px 16px 0' }}><b>{il.ad} ekranı yeni açıldı</b><p className="kucuk mut" style={{ marginTop: 4 }}>İşletmeni ücretsiz ekle ya da ilk fotoğrafı sen paylaş.</p><div className="row" style={{ marginTop: 10, gap: 8 }}><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button><button className="btn ikinci kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button></div></div>}
+      {!veri.canli && <p className="kucuk mut" style={{ textAlign: 'center', padding: '24px 16px 4px' }}>Bu önizlemedeki işletme, ilan ve haberler örnektir.</p>}
+      {veri.canli && !veri.isletmeler.length && <div className="kart kart-p" style={{ margin: '24px 16px 0' }}><b>{il.ad} ekranı yeni açıldı</b><p className="kucuk mut" style={{ marginTop: 4 }}>İşletmeni ücretsiz ekle ya da ilk fotoğrafı sen paylaş.</p><div className="row" style={{ marginTop: 8, gap: 8 }}><button className="btn kucuk" onClick={() => git('panel')}>İşletme ekle</button><button className="btn ikinci kucuk" onClick={() => git('paylas', { tur: 'gonderi' })}>Fotoğraf paylaş</button></div></div>}
     </div>
   );
 }
@@ -160,7 +160,7 @@ export function EtkinlikSatir({ e }) {
   const d = new Date(e.tarih);
   return (
     <button className="satir" onClick={() => git('detay', { tur: 'etkinlik', id: e.id })}>
-      <div className="satir-g" style={{ position: 'relative' }}><Pic src={e.foto} art={e.art} /><span style={{ position: 'absolute', left: 6, top: 6, background: 'rgba(0,0,0,.65)', borderRadius: 9, padding: '3px 7px', textAlign: 'center', lineHeight: 1.05 }}><b style={{ fontSize: 15 }}>{d.getDate()}</b><small style={{ fontSize: 9.5, display: 'block' }}>{d.toLocaleDateString('tr-TR', { month: 'short' })}</small></span></div>
+      <div className="satir-g" style={{ position: 'relative' }}><Pic src={e.foto} art={e.art} /><span style={{ position: 'absolute', left: 6, top: 6, background: 'rgba(0,0,0,.65)', borderRadius: 9, padding: '4px 8px', textAlign: 'center', lineHeight: 1.05 }}><b style={{ fontSize: 15 }}>{d.getDate()}</b><small style={{ fontSize: 10, display: 'block' }}>{d.toLocaleDateString('tr-TR', { month: 'short' })}</small></span></div>
       <div className="grow"><span className="kucuk" style={{ color: MODUL.etkinlik.renk, fontWeight: 800 }}>{e.tur}</span><b>{e.ad}</b><div className="m">{e.yer} · {e.saat}</div></div>
       <span className="kucuk" style={{ fontWeight: 800 }}>{e.fiyat ? para(e.fiyat) : 'Ücretsiz'}</span>
     </button>
@@ -241,9 +241,9 @@ export function Bildirimler() {
       <div className="liste">{l.map(([ik, c, t, tur, id, dk], i) => (
         <button key={i} className="satir" onClick={() => (tur === 'kampanya' ? git('kampanya', { id }) : tur === 'kan' ? git('modul', { id: 'kan' }) : git('detay', { tur, id }))}>
           <span className="mod-k" style={{ '--c': c, width: 44, height: 44, borderRadius: 14 }}><Ikon ad={ik} size={19} /></span>
-          <div className="grow"><b style={{ fontSize: 14 }}>{t}</b><div className="m">{sureYaz(dk)} önce</div></div>
+          <div className="grow"><b style={{ fontSize: 15 }}>{t}</b><div className="m">{sureYaz(dk)} önce</div></div>
         </button>))}</div>
-      <p className="kucuk mut pad" style={{ paddingTop: 14 }}>Bildirimleri Ayarlar'dan bölüm bölüm kapatabilirsin.</p>
+      <p className="kucuk mut pad" style={{ paddingTop: 16 }}>Bildirimleri Ayarlar'dan bölüm bölüm kapatabilirsin.</p>
     </div>
   );
 }

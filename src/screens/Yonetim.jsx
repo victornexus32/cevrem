@@ -21,10 +21,10 @@ function YonetimDemo() {
   return (
     <div>
       <Ust baslik="Yönetim paneli" alt="Her il ayrı yönetilir" />
-      <div className="pad" style={{ paddingTop: 10 }}>
+      <div className="pad" style={{ paddingTop: 8 }}>
         <select value={il} onChange={(e) => setIl(e.target.value)} aria-label="Yönetilen il">{ILLER.map((i) => <option key={i.kod} value={i.kod}>{i.kod} · {i.ad}</option>)}</select>
       </div>
-      <div className="hs ciplar" style={{ paddingTop: 12 }}>{[['genel', 'Genel', 'Map'], ['modul', 'Modüller', 'LayoutGrid'], ['reklam', 'Reklamlar', 'Megaphone'], ['moder', 'Moderasyon', 'ShieldAlert'], ['gelir', 'Gelir', 'Wallet'], ['fiyat', 'Fiyatlar', 'Tags'], ['haber', 'Haber kaynakları', 'Rss']].map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
+      <div className="hs ciplar" style={{ paddingTop: 12 }}>{[['genel', 'Genel', 'Map'], ['modul', 'Modüller', 'LayoutGrid'], ['reklam', 'Reklamlar', 'Megaphone'], ['moder', 'Moderasyon', 'ShieldAlert'], ['gelir', 'Gelir', 'Wallet'], ['fiyat', 'Fiyatlar', 'Tags'], ['haber', 'Haber kaynakları', 'Rss']].map(([v, l, ik]) => <button key={v} className={'cip' + (t === v ? ' on' : '')} onClick={() => setT(v)} style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ikon ad={ik} size={15} />{l}</button>)}</div>
       {t === 'genel' && <Genel il={il} setIl={setIl} />}
       {t === 'modul' && <Moduller il={il} />}
       {t === 'reklam' && <Reklamlar il={il} />}
@@ -72,7 +72,7 @@ function Genel({ il, setIl }) {
       <div><small>Bugün yayında pano</small><b>{bugun}/{kapasite}</b><em>{bekleyen} onay bekliyor</em></div>
       <div><small>Açık şikâyet</small><b>{(s.sikayetler || []).filter((x) => x.il === il && !x.karar).length + 2}</b><em>3'te otomatik gizleme</em></div>
     </div>
-    <p className="kucuk mut pad" style={{ paddingTop: 10 }}>Haritada bir ile dokununca o ilin paneline geçersin. Rakamlar önizleme için örnektir.</p>
+    <p className="kucuk mut pad" style={{ paddingTop: 8 }}>Haritada bir ile dokununca o ilin paneline geçersin. Rakamlar önizleme için örnektir.</p>
   </>);
 }
 
@@ -82,15 +82,15 @@ function Moduller({ il }) {
   const kaydet = (yeni) => set((o) => ({ ayar: { ...o.ayar, [il]: { ...(o.ayar[il] || {}), moduller: yeni } } }));
   const tas = (i, d) => { const y = [...l]; const j = i + d; if (j < 0 || j >= y.length) return; [y[i], y[j]] = [y[j], y[i]]; kaydet(y); };
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>{l.filter((m) => m.acik).length}/{l.length} bölüm açık. İlk 14 açık bölüm ana sayfada kısayol olarak görünür. Kapatılan bölüm uygulamadan ve aramadan birlikte kalkar.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>{l.filter((m) => m.acik).length}/{l.length} bölüm açık. İlk 14 açık bölüm ana sayfada kısayol olarak görünür. Kapatılan bölüm uygulamadan ve aramadan birlikte kalkar.</p>
     <div className="liste">{l.map((m, i) => { const d = MODUL[m.id]; return (
       <div key={m.id} className="satir" style={{ opacity: m.acik ? 1 : 0.55 }}>
         <div className="col" style={{ gap: 2 }}><button aria-label="Yukarı" onClick={() => tas(i, -1)}><Ikon ad="ChevronUp" size={17} /></button><button aria-label="Aşağı" onClick={() => tas(i, 1)}><Ikon ad="ChevronDown" size={17} /></button></div>
         <span className="mod-k" style={{ '--c': d.renk, width: 42, height: 42, borderRadius: 14 }}><Ikon ad={d.ikon} size={19} /></span>
-        <div className="grow"><input value={m.ad} onChange={(e) => kaydet(l.map((x) => (x.id === m.id ? { ...x, ad: e.target.value } : x)))} aria-label="Görünen ad" style={{ padding: '7px 10px', fontSize: 14 }} /><div className="m" style={{ marginTop: 3 }}>{i < 14 && m.acik ? 'Ana sayfada · ' : ''}{d.grup}</div></div>
+        <div className="grow"><input value={m.ad} onChange={(e) => kaydet(l.map((x) => (x.id === m.id ? { ...x, ad: e.target.value } : x)))} aria-label="Görünen ad" style={{ padding: '8px 8px', fontSize: 15 }} /><div className="m" style={{ marginTop: 4 }}>{i < 14 && m.acik ? 'Ana sayfada · ' : ''}{d.grup}</div></div>
         <button className={'anahtar' + (m.acik ? ' on' : '')} aria-label={m.acik ? 'Kapat' : 'Aç'} onClick={() => kaydet(l.map((x) => (x.id === m.id ? { ...x, acik: !x.acik } : x)))} />
       </div>); })}</div>
-    <div className="pad row" style={{ paddingTop: 14, gap: 8 }}>
+    <div className="pad row" style={{ paddingTop: 16, gap: 8 }}>
       <button className="btn ikinci kucuk grow" onClick={() => kaydet(varsayilanModuller())}>Varsayılana dön</button>
       <button className="btn kucuk grow" onClick={() => { set((o) => { const a = { ...o.ayar }; ILLER.forEach((x) => { a[x.kod] = { ...(a[x.kod] || {}), moduller: l }; }); return { ayar: a }; }); say('Bu düzen 81 ile uygulandı'); }}>81 ile uygula</button>
     </div>
@@ -106,7 +106,7 @@ function Reklamlar({ il }) {
   return (<>
     <div className="kart kart-p" style={{ margin: '0 16px' }}>
       <b>Önümüzdeki 14 gün · pano doluluğu</b>
-      <div className="cubuk" style={{ marginTop: 14, marginBottom: 24, height: 90 }}>{gunler.map((d, i) => { const n = panoDoluluk(s, il, d); return <div key={i} style={{ height: Math.max(6, (n / kapasite) * 100) + '%', background: n >= kapasite ? 'var(--bad)' : n ? 'linear-gradient(var(--acc),rgba(255,138,61,.3))' : 'var(--cizgi2)' }}><span>{d.getDate()}</span></div>; })}</div>
+      <div className="cubuk" style={{ marginTop: 16, marginBottom: 24, height: 90 }}>{gunler.map((d, i) => { const n = panoDoluluk(s, il, d); return <div key={i} style={{ height: Math.max(6, (n / kapasite) * 100) + '%', background: n >= kapasite ? 'var(--bad)' : n ? 'linear-gradient(var(--acc),rgba(255,138,61,.3))' : 'var(--cizgi2)' }}><span>{d.getDate()}</span></div>; })}</div>
       <div className="kucuk mut">Günde en fazla {kapasite} pano. Ana ekran panosu haftada tek.</div>
     </div>
     <div className="bolge-b">Talepler ve yayındakiler</div>
@@ -128,12 +128,12 @@ function Moderasyon({ il }) {
   const l = [...(s.sikayetler || []).filter((x) => x.il === il), ...ornek.filter((o) => !(s.karar || {})[o.id])].filter((x) => !(s.karar || {})[x.id]);
   const karar = (x, k) => { set((o) => ({ karar: { ...(o.karar || {}), [x.id]: k } })); say(k); };
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>Üç ayrı şikâyet alan içerik incelenene kadar kendiliğinden gizlenir. Yaptırımlar kademelidir: uyarı, süreli susturma, süreli ya da kalıcı yasak.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>Üç ayrı şikâyet alan içerik incelenene kadar kendiliğinden gizlenir. Yaptırımlar kademelidir: uyarı, süreli susturma, süreli ya da kalıcı yasak.</p>
     {l.length ? <div className="liste">{l.map((x) => (
       <div key={x.id} className="kart kart-p col">
         <div className="row"><Rozet renk="var(--bad)">{x.neden}</Rozet><span className="kucuk mut grow">{x.tur} · {x.kim}</span>{x.sayi && <span className="kucuk mut">{x.sayi} şikâyet</span>}</div>
         <div>{x.ozet || 'İçerik'}</div>
-        <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{['İçerik kaldırıldı', 'Kullanıcı uyarıldı', '7 gün susturuldu', 'Kalıcı yasaklandı', 'Şikâyet reddedildi'].map((k) => <button key={k} className="btn ikinci kucuk" onClick={() => karar(x, k)}>{k.split(' ')[0] === 'Şikâyet' ? 'Reddet' : k.replace(/ (kaldırıldı|uyarıldı|susturuldu|yasaklandı)$/, (m) => ({ ' kaldırıldı': ' kaldır', ' uyarıldı': ' uyar', ' susturuldu': ' sustur', ' yasaklandı': ' yasakla' })[m])}</button>)}</div>
+        <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>{['İçerik kaldırıldı', 'Kullanıcı uyarıldı', '7 gün susturuldu', 'Kalıcı yasaklandı', 'Şikâyet reddedildi'].map((k) => <button key={k} className="btn ikinci kucuk" onClick={() => karar(x, k)}>{k.split(' ')[0] === 'Şikâyet' ? 'Reddet' : k.replace(/ (kaldırıldı|uyarıldı|susturuldu|yasaklandı)$/, (m) => ({ ' kaldırıldı': ' kaldır', ' uyarıldı': ' uyar', ' susturuldu': ' sustur', ' yasaklandı': ' yasakla' })[m])}</button>)}</div>
       </div>))}</div> : <Bos ikon="ShieldCheck" baslik="Kuyruk boş" />}
   </>);
 }
@@ -157,8 +157,8 @@ function Gelir({ il }) {
       {[['Reklam panoları', pano, '#ff8a3d'], ['Ana ekran panosu', ana, '#ffc94d'], ['Öne çıkarma', 0, '#5ec2ff']].map(([a, n, c]) => <div key={a}><div className="row kucuk"><span className="grow">{a}</span><b>{para(n)}</b></div><div className="cubuk-yatay"><b style={{ width: (bu.g ? (n / bu.g) * 100 : 0) + '%', background: c }} /></div></div>)}
     </div>
     <div className="bolge-b">En çok gelir getiren iller</div>
-    <div className="kart kart-p col" style={{ margin: '0 16px' }}>{iller.slice(0, 8).map((i) => <div key={i.kod}><div className="row kucuk"><span className="plaka" style={{ fontSize: 9.5 }}>{i.kod}</span><span className="grow">{i.ad}</span><b>{para(i.g)}</b></div><div className="cubuk-yatay" style={{ marginTop: 4 }}><b style={{ width: (i.g / max) * 100 + '%', background: 'var(--acc)' }} /></div></div>)}</div>
-    <p className="kucuk mut pad" style={{ paddingTop: 10 }}>Rakamlar önizleme için örnektir; onayladığın reklamlar da eklenir.</p>
+    <div className="kart kart-p col" style={{ margin: '0 16px' }}>{iller.slice(0, 8).map((i) => <div key={i.kod}><div className="row kucuk"><span className="plaka" style={{ fontSize: 10 }}>{i.kod}</span><span className="grow">{i.ad}</span><b>{para(i.g)}</b></div><div className="cubuk-yatay" style={{ marginTop: 4 }}><b style={{ width: (i.g / max) * 100 + '%', background: 'var(--acc)' }} /></div></div>)}</div>
+    <p className="kucuk mut pad" style={{ paddingTop: 8 }}>Rakamlar önizleme için örnektir; onayladığın reklamlar da eklenir.</p>
   </>);
 }
 
@@ -183,7 +183,7 @@ function HaberKaynak({ il }) {
   const ad = IL[il].ad;
   const l = [[`${ad} Valiliği duyuruları`, 'Resmi'], [`${ad} Belediyesi haberleri`, 'Resmi'], ['Yerel haber sitesi (RSS)', 'Eklenecek'], ['Yerel gazete (RSS)', 'Eklenecek']];
   return (<>
-    <p className="pad kucuk mut" style={{ paddingBottom: 10 }}>Sistem bu kaynakların RSS akışını 15 dakikada bir okur. Başlık, kısa özet ve bağlantı gösterilir; haberin tamamı ve fotoğrafları kopyalanmaz.</p>
+    <p className="pad kucuk mut" style={{ paddingBottom: 8 }}>Sistem bu kaynakların RSS akışını 15 dakikada bir okur. Başlık, kısa özet ve bağlantı gösterilir; haberin tamamı ve fotoğrafları kopyalanmaz.</p>
     <div className="liste">{l.map(([a, d]) => <div key={a} className="satir"><span className="yuv" style={{ color: '#4dd4ac' }}><Ikon ad="Rss" size={18} /></span><div className="grow"><b>{a}</b><div className="m">Adres girilmedi</div></div><Rozet renk={d === 'Resmi' ? '#4dd4ac' : '#ffc94d'}>{d}</Rozet></div>)}</div>
     <div className="pad" style={{ paddingTop: 12 }}><button className="btn ikinci tam" onClick={() => say('Kaynak ekleme canlı sürümde açılacak')}><Ikon ad="Plus" size={16} />Kaynak ekle</button></div>
   </>);
