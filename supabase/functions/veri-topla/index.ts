@@ -122,6 +122,8 @@ async function ulasim(il: string, bas: string) {
 
 async function is_(il: string, tur: string) {
   const bas = new Date().toISOString();
+  // denemeyi önce işaretle: işlev zaman aşımıyla kesilirse aynı iş sırayı tıkamasın
+  await admin.from('veri_durum').upsert({ il, tur, son: bas, hata: 'yarım kaldı (zaman aşımı olabilir)' });
   try {
     const adet = tur === 'eczane' ? await eczane(il, bas) : tur === 'gezi' ? await gezi(il) : await ulasim(il, bas);
     await admin.from('veri_durum').upsert({ il, tur, son: bas, adet, hata: null });
