@@ -1,0 +1,38 @@
+name: Ulaşım verisi
+# 81 ilin şehir içi ulaşım hatlarını (OpenStreetMap) ve resmî tarifeleri (belediye açık verisi, GTFS) toplar,
+# sonuçları 'ulasim-veri' dalına yazar. Uygulamanın veri-topla işlevi buradan haftalık içe aktarır.
+on:
+  push:
+    branches: [turkiye, main]
+    paths: ['ulasim/**', '.github/workflows/ulasim.yml']
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: ulasim-veri
+jobs:
+  topla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Topla (ilerleme her 5 dakikada bir ulasim-veri dalına yazılır)
+        run: |
+          yaz() {
+            [ -n "$(ls cikti 2>/dev/null)" ] || return 0
+            rm -rf /tmp/dal && cp -r cikti /tmp/dal && cd /tmp/dal
+            git init -q -b ulasim-veri
+            git config user.name "cevrem-veri"
+            git config user.email "cevrem-veri@users.noreply.github.com"
+            git add -A && git commit -qm "Ulaşım verisi $(date -u +%F)"
+            git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ulasim-veri || true
+            cd - >/dev/null
+          }
+          python3 ulasim/topla.py cikti &
+          PID=$!
+          while kill -0 $PID 2>/dev/null; do sleep 300; yaz; done
+          wait $PID
+          yaz

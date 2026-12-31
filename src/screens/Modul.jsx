@@ -222,27 +222,80 @@ function Kurumlar({ id, ad }) {
   );
 }
 
+// Şehir içi ulaşım: yalnızca o ilde gerçekten olan türler sekme olarak görünür
+const ULASIM_TUR = [
+  { k: 'otobus', ad: 'Otobüs', ikon: 'BusFront', renk: '#48cae4' },
+  { k: 'dolmus', ad: 'Dolmuş', ikon: 'CarTaxiFront', renk: '#ffc94d' },
+  { k: 'metro', ad: 'Metro', ikon: 'TrainFrontTunnel', renk: '#ff6b6b' },
+  { k: 'tramvay', ad: 'Tramvay', ikon: 'TramFront', renk: '#4dd4ac' },
+  { k: 'banliyo', ad: 'Banliyö', ikon: 'TrainFront', renk: '#b197fc' },
+  { k: 'vapur', ad: 'Vapur', ikon: 'Ship', renk: '#5c9dff' },
+  { k: 'troleybus', ad: 'Troleybüs', ikon: 'Bus', renk: '#63e6be' },
+  { k: 'teleferik', ad: 'Teleferik', ikon: 'CableCar', renk: '#ffa94d' },
+];
+const GUN_AD = { hi: 'Hafta içi', cmt: 'Cumartesi', paz: 'Pazar' };
+const bugunTip = () => { const g = new Date().getDay(); return g === 6 ? 'cmt' : g === 0 ? 'paz' : 'hi'; };
+const dkOf = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+// eski kayıtlar düz saat listesi tutar; hepsini {yon, gun:{hi,cmt,paz}} biçimine çevir
+const tarife = (h) => (Array.isArray(h.seferler) && h.seferler.length && typeof h.seferler[0] === 'string' ? [{ yon: 'Kalkış saatleri', gun: { hi: h.seferler, cmt: h.seferler, paz: h.seferler } }] : (h.seferler || []).filter((x) => x && x.gun));
+
 function Ulasim({ id, ad }) {
   const { veri } = useApp();
-  const [ac, setAc] = useState(veri.hatlar[0]?.id);
-  const simdi = new Date(); const dk = simdi.getHours() * 60 + simdi.getMinutes();
-  const sonraki = (h) => h.seferler.find((t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b >= dk; });
+  const turler = ULASIM_TUR.filter((t) => veri.hatlar.some((h) => (h.tur || 'otobus') === t.k));
+  const [tur, setTur] = useState(turler[0]?.k);
+  const [ara, setAra] = useState('');
+  const [ac, setAc] = useState(null);
+  const aktif = turler.find((t) => t.k === tur) || turler[0];
+  const ilgi = (h) => !ara.trim() || [h.no, h.ad, ...h.duraklar].join(' ').toLocaleLowerCase('tr').includes(ara.trim().toLocaleLowerCase('tr'));
+  const liste = aktif ? veri.hatlar.filter((h) => (h.tur || 'otobus') === aktif.k && ilgi(h)).sort((a, b) => String(a.no).localeCompare(String(b.no), 'tr', { numeric: true })) : [];
+  const simdi = new Date(); const dk = simdi.getHours() * 60 + simdi.getMinutes(); const tip = bugunTip();
+  const sonraki = (h) => { let en = null; for (const y of tarife(h)) for (const t of y.gun[tip] || []) { const d = dkOf(t); if (d >= dk && (en === null || d < dkOf(en))) en = t; } return en; };
+  const resmi = veri.hatlar.filter((h) => h.kaynakAd && h.kaynakAd !== 'OpenStreetMap');
   return (
     <div><UstM id={id} ad={ad} />
-      {!veri.hatlar.length && <Bos ikon="Bus" baslik="Bu ilin hatları hazırlanıyor" metin="Hat ve duraklar her hafta açık harita verisinden kendiliğinden güncellenir." />}
-      <div className="liste">{veri.hatlar.map((h) => { const n = sonraki(h); return (
+      {!veri.hatlar.length && <Bos ikon="Bus" baslik="Bu ilin hatları hazırlanıyor" metin="Hatlar her hafta açık veriden kendiliğinden güncellenir." />}
+      {turler.length > 1 && <div className="row pad" style={{ gap: 8, overflowX: 'auto', paddingBottom: 4 }}>{turler.map((t) => (
+        <button key={t.k} className="cip" onClick={() => { setTur(t.k); setAc(null); }} style={{ display: 'flex', flex: 'none', alignItems: 'center', gap: 6, whiteSpace: 'nowrap', ...(t.k === aktif?.k ? { background: t.renk, color: '#0b1220', borderColor: t.renk } : {}) }}>
+          <Ikon ad={t.ikon} size={15} />{t.ad}<span style={{ opacity: .7, fontSize: 11 }}>{veri.hatlar.filter((h) => (h.tur || 'otobus') === t.k).length}</span></button>))}</div>}
+      {veri.hatlar.length > 8 && <label className="ara"><Ikon ad="Search" size={16} color="var(--mut)" /><input value={ara} onChange={(e) => setAra(e.target.value)} placeholder="Hat no, durak ya da semt ara" /></label>}
+      <div className="liste">{liste.slice(0, 300).map((h) => { const n = sonraki(h); const tr = tarife(h); const renk = aktif.renk; return (
         <div key={h.id} className="kart">
           <button className="menu-s" onClick={() => setAc(ac === h.id ? null : h.id)}>
-            <span className="yuv" style={{ background: 'rgba(72,202,228,.15)', color: '#48cae4', fontWeight: 800 }}>{h.no}</span>
-            <div className="grow"><b>{h.ad}</b><div className="kucuk mut">{h.seferler.length ? (n ? `Sıradaki sefer ${n}` : 'Bugün sefer kalmadı') : h.duraklar.length ? `${h.duraklar.length} durak` : 'Güzergâh'}</div></div>
+            <span className="yuv" style={{ background: renk + '26', color: renk, fontWeight: 800, fontSize: String(h.no).length > 4 ? 11 : 14 }}>{h.no || <Ikon ad={aktif.ikon} size={18} />}</span>
+            <div className="grow" style={{ textAlign: 'left' }}><b>{h.ad}</b><div className="kucuk mut">{[tr.length ? (n ? `Sıradaki ${n}` : 'Bugün sefer kalmadı') : null, h.aralik, !tr.length && h.duraklar.length ? `${h.duraklar.length} durak` : null].filter(Boolean).join(' · ') || 'Güzergâh'}</div></div>
             <Ikon ad={ac === h.id ? 'ChevronUp' : 'ChevronDown'} size={18} color="var(--mut)" />
           </button>
-          {ac === h.id && <div className="kart-p" style={{ paddingTop: 0 }}>
-            <div className="col" style={{ gap: 0, margin: '4px 0 12px' }}>{h.duraklar.map((d, i) => <div key={i} className="row" style={{ gap: 10, fontSize: 13.5 }}><span style={{ width: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}><i style={{ width: 2, height: 8, background: i ? '#48cae4' : 'transparent' }} /><i style={{ width: 10, height: 10, borderRadius: 5, border: '2px solid #48cae4', background: i === 0 || i === h.duraklar.length - 1 ? '#48cae4' : 'var(--kart)' }} /><i style={{ width: 2, height: 8, background: i < h.duraklar.length - 1 ? '#48cae4' : 'transparent' }} /></span>{d}</div>)}</div>
-            <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{h.seferler.map((t) => <span key={t} className="cip" style={{ padding: '5px 9px', fontSize: 12, ...(t === n ? { background: '#48cae4', color: '#06222b' } : {}) }}>{t}</span>)}</div>
-          </div>}
+          {ac === h.id && <HatDetay h={h} renk={renk} tip={tip} />}
         </div>); })}</div>
-      <p className="kucuk mut pad" style={{ paddingTop: 12 }}>{veri.hatlar.some((h) => h.osm) ? 'Hat ve duraklar OpenStreetMap verisinden haftalık güncellenir (© OpenStreetMap katkıcıları, ODbL). Sefer saatleri için belediyenin duyurularına bak.' : 'Hat ve saatler belediyenin yayımladığı tarifelerden alınır.'} <Ornek /></p>
+      {liste.length > 300 && <p className="kucuk mut pad">İlk 300 hat gösteriliyor, aramayla daralt.</p>}
+      {aktif && !liste.length && ara && <p className="kucuk mut pad">Bu aramaya uyan hat yok.</p>}
+      {!!veri.hatlar.length && <p className="kucuk mut pad" style={{ paddingTop: 12 }}>
+        {resmi.length ? `Hat, durak ve sefer saatleri ${[...new Set(resmi.map((h) => h.isletmeci).filter(Boolean))].join(', ') || 'belediye'} açık verisinden alınır. ` : ''}
+        {veri.hatlar.some((h) => h.kaynakAd === 'OpenStreetMap') ? 'Diğer hat ve duraklar OpenStreetMap verisindendir (© OpenStreetMap katkıcıları, ODbL); saati olmayan hatlar için belediyenin duyurularına bak. ' : ''}
+        Veriler haftalık güncellenir. <Ornek /></p>}
+    </div>
+  );
+}
+
+function HatDetay({ h, renk, tip }) {
+  const tr = tarife(h);
+  const [y, setY] = useState(0); const [g, setG] = useState(tip); const [hepsi, setHepsi] = useState(false);
+  const yon = tr[y]; const tum = yon?.gun[g] || [];
+  const simdi = new Date(); const dk = simdi.getHours() * 60 + simdi.getMinutes();
+  const gecmis = g === tip && !hepsi ? tum.filter((t) => dkOf(t) < dk).length : 0;
+  const saatler = gecmis ? tum.slice(gecmis) : tum; const siradaki = g === tip ? tum.find((t) => dkOf(t) >= dk) : null;
+  return (
+    <div className="kart-p" style={{ paddingTop: 0 }}>
+      {(h.calisma || h.isletmeci) && <div className="kucuk mut" style={{ marginBottom: 8 }}>{[h.calisma, h.isletmeci].filter(Boolean).join(' · ')}</div>}
+      {!!h.duraklar.length && <div className="col" style={{ gap: 0, margin: '4px 0 12px', maxHeight: 260, overflowY: 'auto' }}>{h.duraklar.map((d, i) => <div key={i} className="row" style={{ gap: 10, fontSize: 13.5 }}><span style={{ width: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}><i style={{ width: 2, height: 8, background: i ? renk : 'transparent' }} /><i style={{ width: 10, height: 10, borderRadius: 5, border: `2px solid ${renk}`, background: i === 0 || i === h.duraklar.length - 1 ? renk : 'var(--kart)' }} /><i style={{ width: 2, height: 8, background: i < h.duraklar.length - 1 ? renk : 'transparent' }} /></span>{d}</div>)}</div>}
+      {!!tr.length && <>
+        {tr.length > 1 && <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>{tr.map((x, i) => <button key={i} className="cip" onClick={() => setY(i)} style={i === y ? { background: renk, color: '#0b1220', borderColor: renk } : null}>{x.yon}</button>)}</div>}
+        <div className="row" style={{ gap: 6, marginBottom: 8 }}>{Object.keys(GUN_AD).filter((k) => yon?.gun[k]?.length).map((k) => <button key={k} className="cip" onClick={() => setG(k)} style={k === g ? { background: 'var(--ink)', color: 'var(--bg)' } : null}>{GUN_AD[k]}</button>)}</div>
+        {saatler.length ? <div className="row" style={{ flexWrap: 'wrap', gap: 6 }}>{saatler.map((t) => <span key={t} className="cip" style={{ padding: '5px 9px', fontSize: 12, ...(t === siradaki ? { background: renk, color: '#06222b' } : {}) }}>{t}</span>)}</div>
+          : <div className="kucuk mut">{tum.length ? 'Bugün için kalan sefer yok.' : 'Bu gün için sefer yok.'}</div>}
+        {gecmis > 0 && <button className="kucuk" style={{ marginTop: 8, color: 'var(--mut)', background: 'none', border: 0, padding: 0 }} onClick={() => setHepsi(true)}>Geçmiş {gecmis} seferi de göster</button>}
+      </>}
+      {h.kaynak && <a className="kucuk" style={{ display: 'inline-block', marginTop: 10, color: 'var(--mut)' }} href={h.kaynak} target="_blank" rel="noreferrer">Kaynak: {h.kaynakAd || 'açık veri'}</a>}
     </div>
   );
 }

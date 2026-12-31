@@ -11,7 +11,7 @@ export const MODULLER = [
   { id: 'pazar', ad: 'Pazar', ikon: 'ShoppingBasket', renk: '#ffd166', grup: 'Ticaret', rozet: 'Pazar', aciklama: 'İkinci el al, sat' },
   { id: 'usta', ad: 'Usta', ikon: 'Wrench', renk: '#f4a261', grup: 'Ticaret', rozet: 'Hizmet', aciklama: 'Elektrikçi, tesisatçı, boyacı' },
   { id: 'kurum', ad: 'Kurumlar', ikon: 'Landmark', renk: '#8ecae6', grup: 'Kamu', aciklama: 'Belediye birimleri ve resmi kurumlar' },
-  { id: 'ulasim', ad: 'Ulaşım', ikon: 'Bus', renk: '#48cae4', grup: 'Kamu', aciklama: 'Otobüs hatları ve sefer saatleri' },
+  { id: 'ulasim', ad: 'Ulaşım', ikon: 'Bus', renk: '#48cae4', grup: 'Kamu', aciklama: 'Otobüs, dolmuş, raylı sistem, vapur hatları ve saatleri' },
   { id: 'kan', ad: 'Kan Bağışı', ikon: 'Droplet', renk: '#ff4d4d', grup: 'Kamu', aciklama: 'Acil kan çağrıları' },
   { id: 'gezi', ad: 'Gezilecek', ikon: 'Mountain', renk: '#90be6d', grup: 'Rehber', aciklama: 'Gezilecek yerler' },
   { id: 'kayip', ad: 'Kayıp / Bulundu', ikon: 'SearchCheck', renk: '#ffb4a2', grup: 'Sosyal', aciklama: 'Kayıp eşya ve hayvanlar' },
