@@ -104,10 +104,26 @@ way["aerialway"~"^(cable_car|gondola|mixed_lift)$"]["name"](area.a);out tags;`);
   return satir.length;
 }
 
+// Haftalık GitHub işi (ulasim/topla.py) 81 il için hatları ve belediyelerin resmî tarifelerini derler;
+// burada yalnızca o hazır dosya içe aktarılır. Dosya yoksa doğrudan OpenStreetMap'ten toplanır.
+const ULASIM_VERI = 'https://raw.githubusercontent.com/victornexus32/cevrem/ulasim-veri/';
+async function ulasim(il: string, bas: string) {
+  const r = await fetch(ULASIM_VERI + il + '.json', { headers: { 'user-agent': UA }, signal: AbortSignal.timeout(60000) }).catch(() => null);
+  if (!r || !r.ok) return await hat(il, bas);
+  const j = await r.json();
+  const satir = (j.satir || []).filter((x: any) => x && x.osm && x.ad).map((x: any) => ({ il, osm: String(x.osm).slice(0, 200), tur: x.tur || 'otobus', no: x.no || '', ad: String(x.ad).slice(0, 300), duraklar: x.duraklar || [], seferler: x.seferler || [], sefer_araligi: x.sefer_araligi || null, calisma: x.calisma || null, isletmeci: x.isletmeci || null, kaynak: x.kaynak || null, kaynak_url: x.kaynak_url || null }));
+  for (let i = 0; i < satir.length; i += 200) { const { error } = await admin.from('hatlar').upsert(satir.slice(i, i + 200), { onConflict: 'osm' }); if (error) throw error; }
+  const ids = new Set(satir.map((s: any) => s.osm));
+  const { data: eski } = await admin.from('hatlar').select('id,osm').eq('il', il).not('osm', 'is', null).limit(20000);
+  const sil = (eski || []).filter((x: any) => !ids.has(x.osm)).map((x: any) => x.id);
+  for (let i = 0; i < sil.length; i += 300) await admin.from('hatlar').delete().in('id', sil.slice(i, i + 300));
+  return satir.length;
+}
+
 async function is_(il: string, tur: string) {
   const bas = new Date().toISOString();
   try {
-    const adet = tur === 'eczane' ? await eczane(il, bas) : tur === 'gezi' ? await gezi(il) : await hat(il, bas);
+    const adet = tur === 'eczane' ? await eczane(il, bas) : tur === 'gezi' ? await gezi(il) : await ulasim(il, bas);
     await admin.from('veri_durum').upsert({ il, tur, son: bas, adet, hata: null });
     return { il, tur, adet };
   } catch (e) {
