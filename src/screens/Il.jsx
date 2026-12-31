@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { useApp } from '../store.jsx';
 import { Ikon, Ust, Ara } from '../ui.jsx';
-import { Art } from '../art.jsx';
+import SehirSahne from '../SehirSahne.jsx';
 import { ILLER, IL, BOLGELER } from '../data/iller.js';
 
 export function Karsilama() {
   const { git, demo, oturum } = useApp();
   return (
     <div className="karsilama">
-      <div className="bg"><Art kind="liman" /></div>
+      <div className="bg"><SehirSahne /></div>
       <div className="ic col" style={{ gap: 14 }}>
         <span className="logo" style={{ fontSize: 26 }}>Çevre<i>m</i></span>
         <h1>İlindeki her şey, tek uygulamada.</h1>
