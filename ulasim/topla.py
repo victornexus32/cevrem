@@ -293,8 +293,8 @@ def gtfs_isle(il, dosyalar, kaynak, etiket):
         # uzun ad "X - X ..." gibi bir şey anlatmıyorsa (iki uç aynı) ilk ve son durağı kullan
         uclar = [u.strip() for u in re.split(r'\s+-\s+', uzun)] if uzun else []
         anlamsiz = len(uclar) == 2 and (uclar[0] == uclar[1] or uclar[1].startswith(uclar[0]) or uclar[0].startswith(uclar[1]))
-        durak_ad = f'{ana_dur[0]} - {ana_dur[-1]}' if len(ana_dur) > 1 and ana_dur[0] != ana_dur[-1] else None
-        ad = (durak_ad if (anlamsiz or not uzun) and durak_ad else uzun) or (no and f'Hat {no}') or rid
+        uc_ad = f'{ana_dur[0]} - {ana_dur[-1]}' if len(ana_dur) > 1 and ana_dur[0] != ana_dur[-1] else None
+        ad = (uc_ad if (anlamsiz or not uzun) and uc_ad else uzun) or (no and f'Hat {no}') or rid
         satir.append({'osm': f'gtfs/{il}/{etiket}/{rid}'[:200], 'tur': tur, 'no': no, 'ad': ad, 'duraklar': ana_dur, 'seferler': bilgi,
                       'sefer_araligi': aralik, 'calisma': calisma, 'isletmeci': kaynak['ad'], 'kaynak': kaynak_metni, 'kaynak_url': kaynak['sayfa']})
     return satir, {'son_tarih': son_tarih.isoformat() if son_tarih else None, 'guncel': guncel, 'hat': len(satir)}
